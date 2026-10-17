@@ -1,5 +1,6 @@
 package be.bluexin.mcui.themes.scripting
 
+import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
 import be.bluexin.mcui.themes.meta.ThemeDefinition
 import be.bluexin.mcui.themes.meta.ThemeFormat
 import be.bluexin.mcui.themes.meta.ThemeMetadata
@@ -36,7 +37,7 @@ class LuaJManagerSecurityTest : AutoCloseKoinTest() {
             })
         }
 
-        luaJManager = LuaJManager(LibHelper())
+        luaJManager = LuaJManager(LibHelper(), mockk<ThemeLoaderRegistry>(relaxed = true))
         testTheme = ThemeDefinition(
             id = ResourceLocation("test", "security"),
             themeRoot = ResourceLocation("test", "themes/security"),

@@ -63,48 +63,6 @@ internal data class WidgetXml(
     @XmlElement
     val expect: ExpectXml? = null,
 
-    /**
-     * Width used for hover events
-     */
-    @XmlSerialName("contentWidth")
-    val contentWidth: AnonymousExpressionIntermediate? = null,
-
-    /**
-     * Height used for hover events
-     */
-    @XmlSerialName("contentHeight")
-    val contentHeight: AnonymousExpressionIntermediate? = null,
-
     @XmlElement
-    @XmlSerialName
-    val tooltip: AnonymousExpressionIntermediate? = null,
-
-    /**
-     * Whether this widget is interactive
-     */
-    @XmlSerialName("active")
-    val active: AnonymousExpressionIntermediate? = null,
-
-    @XmlElement
-    @XmlSerialName("onClick")
-    val onClickScript: String? = null,
-
-    @XmlElement
-    @XmlSerialName("onMouseOver")
-    val onMouseOverEventScript: String? = null,
-
-    @XmlElement
-    @XmlSerialName("onLoseFocus")
-    val onLoseFocusScript: String? = null,
-
-    @XmlSerialName("extra")
-    val extraScripts: ExtraWrapper? = null,
-) : ElementXml, ElementXml.WithRenderState, ElementXml.WithTransform {
-
-    @Serializable
-    data class ExtraWrapper(
-        val values: Map<String, String> = emptyMap()
-    )
-
-
-}
+    val interaction: InteractionXml? = null,
+) : ElementXml, ElementXml.WithRenderState, ElementXml.WithTransform

@@ -63,10 +63,12 @@ class FragmentReferenceVariablesTest : AutoCloseKoinTest() {
             group = Group(
                 renderState = RenderState(CBoolean.TRUE, "fragment_group"),
                 transform = Transform.ZERO,
-                children = emptyList(),
+                children = mutableListOf(),
                 texture = null,
+                interaction = null,
             ),
             variables = variables,
+            interaction = null,
         )
 
         val context = ElementVisitor.Context(

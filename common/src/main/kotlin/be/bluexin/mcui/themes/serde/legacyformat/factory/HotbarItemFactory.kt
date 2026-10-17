@@ -51,7 +51,8 @@ internal class HotbarItemFactory : LegacyFactory<HotbarItemXml, Group>(HotbarIte
                 sourceHeight = input::srcH.compileDouble(context) ?: height,
                 textureWidth = CInt { 256 },
                 textureHeight = CInt { 256 },
-            )
+            ),
+            interaction = null,
         )
 
         // Create item slot
@@ -80,14 +81,20 @@ internal class HotbarItemFactory : LegacyFactory<HotbarItemXml, Group>(HotbarIte
                         gameContext.player().inventory().offHandItem(slotIndex)
                     }
                 }
-            )
+            ),
+            interaction = null,
         )
+
+        // A clickable hotbar item almost always wants the same box it draws ; only fall back to the
+        // drawn size when interaction width/height weren't explicitly specified.
+        val interaction = createInteraction(input.interaction, context, defaultWidth = width, defaultHeight = height)
 
         Group(
             renderState = renderState,
             transform = transform,
-            children = listOf(background, itemStackDisplay),
+            children = mutableListOf(background, itemStackDisplay),
             texture = null,
+            interaction = interaction,
         )
     }
 }

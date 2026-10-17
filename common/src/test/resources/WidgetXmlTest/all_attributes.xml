@@ -17,36 +17,15 @@
             <x cache="STATIC">17</x>
             <y cache="STATIC">22</y>
             <enabled>three</enabled>
-            <contentWidth cache="STATIC">100</contentWidth>
-            <contentHeight cache="STATIC">120</contentHeight>
         </widget>
     </children>
 
     <texture>awesome texture !!</texture>
 
-    <contentWidth>13 w</contentWidth>
-    <contentHeight>15 h</contentHeight>
-
-    <tooltip>mia tooltip</tooltip>
-    <active>maybeh</active>
-
-    <onClick>
-        fanceh clicky
-    </onClick>
-
-    <onMouseOver>
-        fanceh hover
-    </onMouseOver>
-
-    <onLoseFocus>
-        big sad
-    </onLoseFocus>
-
-    <extra>
-        <value key="testExtra">
-            return function(self)
-            return 42
-            end
-        </value>
-    </extra>
+    <interaction id="test_widget_all_id">
+        <width cache="STATIC">13</width>
+        <height cache="STATIC">15</height>
+        <active>maybeh</active>
+        <focusable>true</focusable>
+    </interaction>
 </bl:widget>

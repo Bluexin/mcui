@@ -1,6 +1,7 @@
 package be.bluexin.mcui.themes.elements.visitor
 
 import be.bluexin.mcui.themes.elements.Element
+import be.bluexin.mcui.themes.elements.Interaction
 import be.bluexin.mcui.themes.elements.RenderState
 import be.bluexin.mcui.themes.elements.Transform
 import be.bluexin.mcui.themes.miniscript.CValue
@@ -19,6 +20,13 @@ interface ElementVisitor {
     fun popTransform(context: Context)
 
     fun draw(context: Context, body: GLOperations.() -> Unit)
+
+    /**
+     * Called for every visited element that carries an [Interaction], in the same parent-relative
+     * coordinate space as [transform] (i.e. before any group-relative mouse translation for that
+     * element's own children).
+     */
+    fun interact(interaction: Interaction, transform: Transform, context: Context) {}
 
     data class Context(
         val gameInfo: GameContext,

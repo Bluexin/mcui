@@ -1,6 +1,7 @@
 package be.bluexin.mcui.themes.serde.legacyformat.factory
 
 import be.bluexin.mcui.themes.elements.Element
+import be.bluexin.mcui.themes.elements.Interaction
 import be.bluexin.mcui.themes.elements.RenderState
 import be.bluexin.mcui.themes.elements.Transform
 import be.bluexin.mcui.themes.miniscript.*
@@ -10,6 +11,7 @@ import be.bluexin.mcui.themes.serde.Factory.Context
 import be.bluexin.mcui.themes.serde.legacyformat.xml.ChildrenXml
 import be.bluexin.mcui.themes.serde.legacyformat.xml.ElementXml
 import be.bluexin.mcui.themes.serde.legacyformat.xml.ExpressionIntermediate
+import be.bluexin.mcui.themes.serde.legacyformat.xml.InteractionXml
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty0
 
@@ -28,6 +30,29 @@ internal sealed class LegacyFactory<IN : ElementXml, out OUT : Any>(
         z = input::z.compileDouble(context) ?: CDouble.ZERO,
         scale = input::scale.compileDouble(context)
     )
+
+    fun createInteraction(
+        input: InteractionXml?,
+        context: Context,
+        defaultWidth: CDouble = CDouble.ZERO,
+        defaultHeight: CDouble = CDouble.ZERO,
+    ): Interaction? {
+        input ?: return null
+        context.nested("interaction")
+        val width = input::width.compileDouble(context)
+        val height = input::height.compileDouble(context)
+        val active = input::active.compileBoolean(context)
+        val focusable = input::focusable.compileBoolean(context)
+        context.pop()
+
+        return Interaction(
+            id = input.id,
+            width = width ?: defaultWidth,
+            height = height ?: defaultHeight,
+            active = active ?: CBoolean.TRUE,
+            focusable = focusable ?: CBoolean.TRUE,
+        )
+    }
 
     private fun <T> KProperty0<ExpressionIntermediate?>.compile(
         context: Context,

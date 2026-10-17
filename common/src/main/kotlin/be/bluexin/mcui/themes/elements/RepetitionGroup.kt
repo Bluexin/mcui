@@ -17,12 +17,14 @@ data class RepetitionGroup(
     val children: List<Element>,
     val amount: CInt,
     val texture: CResourceLocation?,
+    override val interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
         if (visitor.start(renderState, context)) {
             visitor.transform(transform, context)
+            dispatchInteraction(visitor, context)
 
             texture?.let { tex ->
                 visitor.draw(context) {
@@ -31,7 +33,7 @@ data class RepetitionGroup(
             }
 
             val relativeContext = context.copy(
-                mouse = context.mouse - Vector2d(transform.x(), transform.y())
+                mouse = (context.mouse - Vector2d(transform.x(), transform.y())) / transform.scaleOrOne()
             )
 
             val sortedChildren = children.sortedBy { it.transform.z() }

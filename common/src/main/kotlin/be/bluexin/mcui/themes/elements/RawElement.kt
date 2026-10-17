@@ -14,12 +14,14 @@ data class RawElement(
     override val transform: Transform,
     val expression: CUnit,
     val texture: CResourceLocation?,
+    override val interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
         if (visitor.start(renderState, context)) {
             visitor.transform(transform, context)
+            dispatchInteraction(visitor, context)
 
             texture?.let { tex ->
                 visitor.draw(context) {

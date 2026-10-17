@@ -21,12 +21,13 @@ import be.bluexin.mcui.commands.GeneralCommands
 import be.bluexin.mcui.commands.McuiCommand
 import be.bluexin.mcui.config.ConfigHandler
 import be.bluexin.mcui.logger
+import be.bluexin.mcui.screens.InteractionScreen
+import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.elements.Hud
 import be.bluexin.mcui.themes.loader.AbstractThemeLoader
 import be.bluexin.mcui.themes.loader.SettingsLoader
 import be.bluexin.mcui.themes.loader.TexturesFallbackHandler
 import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
-import be.bluexin.mcui.themes.scripting.lib.RegisterScreen
 import be.bluexin.mcui.util.Client
 import be.bluexin.mcui.util.Client.resourceManager
 import be.bluexin.mcui.util.debug
@@ -74,7 +75,7 @@ class ThemeManager(
      * map<screenId, map<themeId, screenCallback>>
      */
     private val availableThemeScreens =
-        mutableMapOf<ResourceLocation, Map<ResourceLocation, (ResourceLocation) -> Unit>>()
+        mutableMapOf<ResourceLocation, Map<ResourceLocation, (Element) -> Unit>>()
 
     /**
      * Map of all configured screens
@@ -96,7 +97,6 @@ class ThemeManager(
     }
 
     fun applyData(data: Map<ResourceLocation, ThemeDefinition>, resourceManager: ResourceManager) {
-        RegisterScreen.clear()
         themeList = data
         unloadActiveHud()
         isReloading = true
@@ -256,7 +256,7 @@ class ThemeManager(
 
     val allScreenIds get() = availableThemeScreens.keys
 
-    fun getAllScreens(screenId: ResourceLocation): Map<ResourceLocation, (ResourceLocation) -> Unit> =
+    fun getAllScreens(screenId: ResourceLocation): Map<ResourceLocation, (Element) -> Unit> =
         availableThemeScreens[screenId].orEmpty()
 
     fun getScreenConfiguration(screenId: ResourceLocation): ResourceLocation? =
@@ -278,24 +278,26 @@ class ThemeManager(
     /**
      * This will not cache and is exposed for use in debug commands !
      *
-     * Interactive theme screens were built on the legacy `Widget` tree, which has been removed
-     * pending its modern-tree replacement. This always returns null (closing/no-oping the screen)
-     * and logs a warning instead of constructing anything.
-     * @return null ; interactive theme screens are temporarily unavailable
+     * Loads the screen's root `<widget>` (keyed by [screenId] in the theme's `widgets/` folder, via
+     * whichever [AbstractThemeLoader] handles the theme's format), runs the theme's registered
+     * wire-up callback against it (letting the script look up children by
+     * [be.bluexin.mcui.themes.elements.Interaction.id] and assign handlers), and wraps it in an
+     * [InteractionScreen].
+     * @return null when the theme doesn't implement this screen, or it couldn't be loaded
      */
     fun getThemeScreen(screenId: ResourceLocation, themeId: ResourceLocation): Screen? {
         if (screenId == ThemeAnalyzer.HUD) return null // the HUD is not an interactive screen
-        if (getAllScreens(screenId)[themeId] == null) return null
-        logger.warn(
-            "Interactive theme screens are temporarily unavailable (screen=$screenId, theme=$themeId) ; " +
-                    "the legacy widget system was removed pending its replacement"
-        )
-        return null
+        val callback = getAllScreens(screenId)[themeId] ?: return null
+        val theme = themeList[themeId] ?: return null
+        val root = themeLoaderRegistry.resolve(theme.metadata)?.buildWidgetRoot(resourceManager, theme, screenId)
+            ?: return null
+        callback(root)
+        return InteractionScreen(screenId, root)
     }
 
     /**
      * This will configure screens lazily and cache results.
-     * @return null ; interactive theme screens are temporarily unavailable, see [getThemeScreen]
+     * @return null when the configured theme doesn't implement this screen, or it couldn't be loaded
      */
     fun getScreen(screenId: ResourceLocation): Screen? = screenCache.getOrPut(screenId) {
         getScreenConfiguration(screenId)?.let {

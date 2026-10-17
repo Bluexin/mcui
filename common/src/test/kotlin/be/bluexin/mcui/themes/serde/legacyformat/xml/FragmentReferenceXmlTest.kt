@@ -50,6 +50,9 @@ class FragmentReferenceXmlTest {
             ),
             variables["enabled"]
         )
+
+        val interaction = assertNotNull(fragmentRef.interaction)
+        assertEquals("card1", interaction.id)
     }
 
     @Test
@@ -70,5 +73,6 @@ class FragmentReferenceXmlTest {
         assertNull(fragmentRef.scale)
         assertNull(fragmentRef.enabled)
         assertNull(fragmentRef.variables)
+        assertNull(fragmentRef.interaction)
     }
 }

@@ -30,7 +30,8 @@ internal class RepetitionGroupFactory(
         libHelper.pushContext(mapOf("i" to JelType.INT))
         val children = createChildren(input.children, context, registry)
         libHelper.popContext()
+        val interaction = createInteraction(input.interaction, context)
 
-        RepetitionGroup(renderState, transform, children, amount, texture)
+        RepetitionGroup(renderState, transform, children, amount, texture, interaction)
     }
 }

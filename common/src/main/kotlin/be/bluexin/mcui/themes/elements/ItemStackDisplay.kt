@@ -14,25 +14,27 @@ data class ItemStackDisplay(
     val renderState: RenderState,
     override val transform: Transform,
     val properties: ItemSlotProperties,
+    override val interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
         if (visitor.start(renderState, context)) {
+            visitor.transform(transform, context)
+            dispatchInteraction(visitor, context)
+
             val (slotIndex, inventorySource) = properties
             val itemStack = inventorySource(context.gameInfo, slotIndex())
 
-            if (itemStack.isEmpty()) return
-
-            visitor.transform(transform, context)
-
-            visitor.draw(context) {
-                renderItemStack(
-                    x = 0,
-                    y = 0,
-                    partialTicks = context.gameInfo.gameWindowInfo().partialTicks(),
-                    stack = itemStack,
-                )
+            if (!itemStack.isEmpty()) {
+                visitor.draw(context) {
+                    renderItemStack(
+                        x = 0,
+                        y = 0,
+                        partialTicks = context.gameInfo.gameWindowInfo().partialTicks(),
+                        stack = itemStack,
+                    )
+                }
             }
 
             visitor.popTransform(context)

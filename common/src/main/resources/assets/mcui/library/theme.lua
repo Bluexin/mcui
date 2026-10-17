@@ -2,60 +2,41 @@
 local theme = {}
 
 ---
---- Reads the Fragment pointed towards by the resource location made from given
---- namespace and path.
---- If only one parameter is given, it will be considered to be the full resource
---- location in `namespace:path` format
----@overload fun(resourceLocation:string):table
----@param namespace string
----@param path string
----@return table<any,any> read fragment
-function theme.readFragment(namespace, path)
-    return {}
-end
----
---- Loads the Fragment into the target's children, optionally using variables to
---- evaluate the Fragment.
----@overload fun(target:string,fragment:table):boolean
----@param target string
----@param fragment table<any,any> as returned by readFragment
----@param variables table<string, CValue> containing variables to use when evaluating the fragment
----@return Fragment|boolean the fragment if successful, false otherwise
-function theme.loadFragment(target, fragment, variables)
-    return false
-end
-
----
---- Reads the Widget pointed towards by the resource location made from given
---- namespace and path.
---- If only one parameter is given, it will be considered to be the full resource
---- location in `namespace:path` format
----@overload fun(resourceLocation:string):table
----@param namespace string
----@param path string
----@return table<any,any> read widget
-function theme.readWidget(namespace, path)
-    return {}
-end
----
---- Loads the Widget into the target's children, optionally using variables to
---- evaluate the Widget.
----@overload fun(target:string,widget:table):boolean
----@param target string|Widget root id of a Screen, or reference to an already loaded Widget
----@param widget table<any,any> as returned by readWidget
----@param variables table<string, CValue> containing variables to use when evaluating the fragment
----@return Widget|boolean @the widget if successful, false otherwise
-function theme.loadWidget(target, widget, variables)
-    return false
-end
-
----
---- Registers given callback for initializing Screen with given id
----@param id string
----@param callback fun(rootId: string) receiving the root for manipulating the Screen
+--- Registers a wire-up callback for the screen with the given id : once opened, the callback
+--- receives the screen's live loaded root, for looking up children by `Interaction.id` (see
+--- `Group.findById`) and assigning handlers (`onClick`, `onScroll`, `onMouseEnter`, ...) onto them.
+---@param id LKResourceLocation|string
+---@param callback fun(root: Element)
 ---@return boolean whether the operation was successful
 function theme.registerScreen(id, callback)
     return false
+end
+
+---
+--- Loads a single `<widget>` root by id (looked up in this theme's `widgets/` folder), as a fresh,
+--- independent tree - for a script to attach into a live Group via `Group:addChild(...)`.
+---@param widgetId LKResourceLocation|string
+---@return Group|nil
+function theme.loadWidget(widgetId)
+    return nil
+end
+
+---
+--- Loads a single Fragment by id (looked up in this theme's `fragments/` folder), as a fresh,
+--- independent tree - for a script to attach into a live Group via `Group:addChild(...)`. Safe to
+--- call multiple times for the same fragmentId to build several independent instances of a reusable
+--- component (e.g. a "Card").
+---
+--- variables supplies values for the fragment's `<expect>`ed variables - each entry must be a table
+--- shaped like `{type = "STRING", expression = "..."}` (the generic wire format used whenever a
+--- CValue's type can't be inferred from context, since it isn't known here until the fragment itself
+--- is loaded). Variables not supplied fall back to the fragment's own declared defaults ; it's an
+--- error if any remain unresolved.
+---@param fragmentId LKResourceLocation|string
+---@param variables table<string, table>|nil
+---@return Element|nil
+function theme.loadFragment(fragmentId, variables)
+    return nil
 end
 
 return theme

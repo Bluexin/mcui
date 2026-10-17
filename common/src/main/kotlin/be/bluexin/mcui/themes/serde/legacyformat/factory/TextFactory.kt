@@ -35,6 +35,8 @@ internal class TextFactory : LegacyFactory<StringXml, Text>(StringXml::class) {
             centered = input::centered.compileBoolean(context) ?: CBoolean.TRUE,
         )
 
-        Text(renderState, transform, textProperties)
+        val interaction = createInteraction(input.interaction, context)
+
+        Text(renderState, transform, textProperties, interaction)
     }
 }

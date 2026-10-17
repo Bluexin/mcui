@@ -21,7 +21,8 @@ internal class GroupFactory : LegacyFactory<GroupXml, Group>(GroupXml::class), K
         val transform = createTransform(input, context)
         val texture = input::texture.compileTextureCompat(context)
         val children = createChildren(input.children, context, registry)
+        val interaction = createInteraction(input.interaction, context)
 
-        Group(renderState, transform, children, texture)
+        Group(renderState, transform, children.toMutableList(), texture, interaction)
     }
 }

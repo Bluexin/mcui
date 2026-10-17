@@ -1,8 +1,8 @@
 package be.bluexin.mcui.themes.meta
 
 import be.bluexin.mcui.Constants
+import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.scripting.LuaJManager
-import be.bluexin.mcui.themes.scripting.lib.RegisterScreen
 import net.minecraft.resources.ResourceLocation
 import org.koin.core.annotation.Single
 
@@ -19,9 +19,9 @@ class ThemeAnalyzer(
         theme: ThemeDefinition,
         successReport: (() -> String) -> Unit,
         failureReport: (() -> String) -> Unit,
-    ): Map<ResourceLocation, (ResourceLocation) -> Unit> = buildMap {
-        // TODO : replace with using exported globals ?
-        RegisterScreen.clear()
+    ): Map<ResourceLocation, (Element) -> Unit> {
+        // Forces a fresh ThemeApi (and thus an empty screen registry) for this run - see
+        // LuaJManager.registeredScreens.
         luaJManager.clearGlobals(theme)
         theme.scripts[theme.themeResource("theme")]
             ?.let { luaJManager.runMainScript(it, theme) }
@@ -36,8 +36,7 @@ class ThemeAnalyzer(
                 }
             }
 
-        putAll(RegisterScreen.getAll())
-        RegisterScreen.clear()
+        return luaJManager.registeredScreens(theme)
     }
 
     companion object {

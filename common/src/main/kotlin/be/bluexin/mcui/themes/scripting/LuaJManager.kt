@@ -2,12 +2,15 @@ package be.bluexin.mcui.themes.scripting
 
 import be.bluexin.mcui.Constants
 import be.bluexin.mcui.logger
+import be.bluexin.mcui.themes.elements.Element
+import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
 import be.bluexin.mcui.themes.meta.ThemeDefinition
 import be.bluexin.mcui.themes.miniscript.LibHelper
 import be.bluexin.mcui.themes.scripting.lib.SafeBaseLib
 import be.bluexin.mcui.themes.scripting.lib.SafetyLib
 import be.bluexin.mcui.themes.scripting.lib.SettingsLib
-import be.bluexin.mcui.themes.scripting.lib.ThemeLib
+import be.bluexin.mcui.themes.scripting.lib.ThemeApi
+import be.bluexin.mcui.themes.scripting.lib.lib.ThemeApiLib
 import be.bluexin.mcui.util.Client
 import be.bluexin.mcui.util.debug
 import be.bluexin.mcui.util.info
@@ -29,7 +32,8 @@ import kotlin.jvm.optionals.getOrNull
 // - JavaLoader needs to use the current class loader as parent to load closures in modded context
 @Single // TODO : scoped ? Or it injects the theme's globals into the scope ?
 class LuaJManager(
-    private val libHelper: LibHelper
+    private val libHelper: LibHelper,
+    private val themeLoaderRegistry: ThemeLoaderRegistry,
 ) {
     private val scriptInstructionsLimit = LuaValue.valueOf(50_000) // TODO: evaluate proper limit
 
@@ -60,6 +64,7 @@ class LuaJManager(
     }
 
     private fun getEnvFor(theme: ThemeDefinition) = scriptGlobals.getOrPut(theme.id) {
+        val themeApi = ThemeApi(theme, themeLoaderRegistry)
         val globals = Globals().apply {
             load(SafeBaseLib)
             load(PackageLib())
@@ -67,13 +72,13 @@ class LuaJManager(
             load(TableLib())
             load(JseStringLib())
             load(JseMathLib())
-            load(ThemeLib(theme))
+            load(ThemeApiLib(themeApi))
             load(SettingsLib)
             load(SafetyLib(theme, this@LuaJManager))
         }
         val setHook = globals.enableDebugSafely()
 
-        ScriptEnvironment(globals, setHook)
+        ScriptEnvironment(globals, setHook, themeApi)
     }
 
     private val hookFunc = object : ZeroArgFunction() {
@@ -156,9 +161,19 @@ class LuaJManager(
         scriptGlobals.remove(theme.id)
     }
 
+    /**
+     * The screens [theme]'s script registered via `theme.registerScreen(...)`, for
+     * [be.bluexin.mcui.themes.meta.ThemeAnalyzer] to read back after [runMainScript]. Since
+     * [ThemeApi] is built fresh every time [getEnvFor] (re)builds a theme's globals, this is always
+     * scoped to whatever script last ran for [theme] - no separate clear step needed.
+     */
+    fun registeredScreens(theme: ThemeDefinition): Map<ResourceLocation, (Element) -> Unit> =
+        getEnvFor(theme).themeApi.registeredScreens()
+
     private data class ScriptEnvironment(
         val globals: Globals,
-        val setHook: LuaValue
+        val setHook: LuaValue,
+        val themeApi: ThemeApi,
     )
 }
 

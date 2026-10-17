@@ -23,6 +23,7 @@ data class Hud(
 ) : Element {
 
     override val transform: Transform = Transform.ZERO
+    override val interaction: Interaction? = null
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
@@ -37,4 +38,17 @@ data class Hud(
     override fun toLua(): LuaValue = HudAccess(this)
 
     operator fun get(key: String): Group? = parts[key]
+
+    /**
+     * Looks up a descendant by [Interaction.id], for a theme's wire-up script to assign handlers
+     * onto after the tree loads. Null when no element in this HUD's subtree has that id.
+     *
+     * Recomputed on every call rather than cached, since [Group.children] is mutable and could have
+     * changed since a cached index was built.
+     *
+     * Scoped to this HUD's own subtree - see [Group.findById] for how reusable components (used more
+     * than once within one screen) should be addressed to avoid id collisions.
+     */
+    @LuajExpose
+    fun findById(id: String): Element? = indexById()[id]
 }

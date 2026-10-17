@@ -10,4 +10,6 @@
         <variable type="STRING" key="text" cache="STATIC">"Hello Fragment"</variable>
         <variable type="BOOLEAN" key="enabled">true</variable>
     </variables>
+
+    <interaction id="card1"/>
 </bl:fragmentReference>

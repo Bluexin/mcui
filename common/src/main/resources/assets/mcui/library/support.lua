@@ -39,6 +39,9 @@ mouse_buttons = {
 --- @field path string
 --- @field string string text representation in namespace:path format
 
+--- Represents a MiniScript value computing to a Minecraft ResourceLocation
+--- @alias CResourceLocation CValue|string|LKResourceLocation
+
 ---@param modname string
 ---@param themeId LKResourceLocation|nil
 ---@return any

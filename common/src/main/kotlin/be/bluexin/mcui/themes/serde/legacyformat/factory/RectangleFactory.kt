@@ -31,8 +31,11 @@ internal class RectangleFactory : LegacyFactory<RectangleXml, Rectangle>(Rectang
             textureWidth = input::textureWidth.compileInt(context) ?: CInt { 256 },
             textureHeight = input::textureHeight.compileInt(context) ?: CInt { 256 },
         )
+        // A clickable rectangle almost always wants the same box it draws ; only fall back to the
+        // drawn size when interaction width/height weren't explicitly specified.
+        val interaction = createInteraction(input.interaction, context, defaultWidth = width, defaultHeight = height)
 
         // Do we want to return a crippled Rectangle, or no Rectangle at all if parts of it fail ? Rn the former
-        Rectangle(renderState, transform, props)
+        Rectangle(renderState, transform, props, interaction)
     }
 }

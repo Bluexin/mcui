@@ -60,6 +60,9 @@ export interface LKResourceLocation {
     string: string;
 }
 
+/** Represents a MiniScript value computing to a Minecraft ResourceLocation */
+export type CResourceLocation = (CValue<LKResourceLocation> & { type: "STRING" }) | string | LKResourceLocation;
+
 /**
  * Loads a module from the given mod/theme context.
  *

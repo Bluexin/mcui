@@ -75,6 +75,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
             textureWidth = CInt.ZERO,
             textureHeight = CInt.ZERO,
         ),
+        interaction = null,
     )
 
     private fun text(name: String = "text") = Text(
@@ -86,6 +87,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
             shadow = CBoolean.FALSE,
             centered = CBoolean.FALSE,
         ),
+        interaction = null,
     )
 
     private fun rawElement(name: String = "raw") = RawElement(
@@ -93,6 +95,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
         transform = Transform.ZERO,
         expression = CUnit.UNIT,
         texture = null,
+        interaction = null,
     )
 
     private fun emptyItemStackDisplay(name: String = "item_empty"): ItemStackDisplay {
@@ -106,6 +109,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                 slotIndex = CInt.ZERO,
                 inventorySource = { _, _ -> emptyStack },
             ),
+            interaction = null,
         )
     }
 
@@ -120,6 +124,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                 slotIndex = CInt.ZERO,
                 inventorySource = { _, _ -> filledStack },
             ),
+            interaction = null,
         )
     }
 
@@ -154,8 +159,9 @@ class TransformBalanceTest : AutoCloseKoinTest() {
             Group(
                 renderState = renderState("group"),
                 transform = Transform.ZERO,
-                children = listOf(rectangle(), text(), rawElement(), emptyItemStackDisplay()),
+                children = mutableListOf(rectangle(), text(), rawElement(), emptyItemStackDisplay()),
                 texture = null,
+                interaction = null,
             )
         )
     }
@@ -166,8 +172,9 @@ class TransformBalanceTest : AutoCloseKoinTest() {
             Group(
                 renderState = renderState("empty_group"),
                 transform = Transform.ZERO,
-                children = emptyList(),
+                children = mutableListOf(),
                 texture = null,
+                interaction = null,
             )
         )
     }
@@ -181,6 +188,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                 children = listOf(rectangle(), text()),
                 amount = CInt { 3 },
                 texture = null,
+                interaction = null,
             )
         )
     }
@@ -194,6 +202,7 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                 children = listOf(rectangle()),
                 amount = CInt.ZERO,
                 texture = null,
+                interaction = null,
             )
         )
     }
@@ -207,10 +216,12 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                 group = Group(
                     renderState = renderState("fragment_group"),
                     transform = Transform.ZERO,
-                    children = listOf(rectangle(), emptyItemStackDisplay()),
+                    children = mutableListOf(rectangle(), emptyItemStackDisplay()),
                     texture = null,
+                    interaction = null,
                 ),
                 variables = mutableMapOf(),
+                interaction = null,
             )
         )
     }
@@ -224,14 +235,16 @@ class TransformBalanceTest : AutoCloseKoinTest() {
                     "HOTBAR" to Group(
                         renderState = renderState("hotbar"),
                         transform = Transform.ZERO,
-                        children = listOf(rectangle(), text()),
+                        children = mutableListOf(rectangle(), text()),
                         texture = null,
+                        interaction = null,
                     ),
                     "STATUS" to Group(
                         renderState = renderState("status"),
                         transform = Transform.ZERO,
-                        children = listOf(nonEmptyItemStackDisplay(), rawElement()),
+                        children = mutableListOf(nonEmptyItemStackDisplay(), rawElement()),
                         texture = null,
+                        interaction = null,
                     ),
                 ),
             )

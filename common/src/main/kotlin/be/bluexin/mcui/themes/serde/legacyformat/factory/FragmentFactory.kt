@@ -32,7 +32,7 @@ internal class FragmentFactory(
         libHelper.popContext()
 
         Fragment(
-            group = Group(renderState, transform, children, texture),
+            group = Group(renderState, transform, children.toMutableList(), texture, interaction = null),
             expect = variables
         )
     }

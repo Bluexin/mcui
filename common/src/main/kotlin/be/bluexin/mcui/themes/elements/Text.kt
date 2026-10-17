@@ -14,12 +14,14 @@ data class Text(
     val renderState: RenderState,
     override val transform: Transform,
     val textProperties: TextProperties,
+    override val interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
         if (visitor.start(renderState, context)) {
             visitor.transform(transform, context)
+            dispatchInteraction(visitor, context)
             visitor.draw(context) {
                 val (text, rgba, shadow, centered) = textProperties
 

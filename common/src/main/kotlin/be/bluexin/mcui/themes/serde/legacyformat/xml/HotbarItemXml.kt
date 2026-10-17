@@ -6,6 +6,7 @@ import be.bluexin.mcui.themes.serde.legacyformat.xml.ElementXml.Companion.DEFAUL
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.world.entity.HumanoidArm
+import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
 
 @Serializable
@@ -98,5 +99,8 @@ internal data class HotbarItemXml(
 
     @SerialName("hand")
     @XmlSerialName("hand")
-    val hand: @LuajMapped(HumanoidArmMapper::class, import = "support") HumanoidArm? = null
+    val hand: @LuajMapped(HumanoidArmMapper::class, import = "support") HumanoidArm? = null,
+
+    @XmlElement
+    val interaction: InteractionXml? = null,
 ) : ElementXml, ElementXml.WithRenderState, ElementXml.WithTransform

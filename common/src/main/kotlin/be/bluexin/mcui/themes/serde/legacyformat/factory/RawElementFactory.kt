@@ -18,7 +18,8 @@ internal class RawElementFactory : LegacyFactory<RawElementXml, RawElement>(RawE
         val transform = createTransform(input, context)
         val texture = input::texture.compileTextureCompat(context)
         val expression = input::expression.compileUnit(context) ?: CUnit.UNIT
+        val interaction = createInteraction(input.interaction, context)
 
-        RawElement(renderState, transform, expression, texture)
+        RawElement(renderState, transform, expression, texture, interaction)
     }
 }

@@ -15,12 +15,14 @@ data class Rectangle(
     val renderState: RenderState,
     override val transform: Transform,
     val geometry: Geometry,
+    override val interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
         if (visitor.start(renderState, context)) {
             visitor.transform(transform, context)
+            dispatchInteraction(visitor, context)
             visitor.draw(context) {
                 val (color, width, height, texture, sourceX, sourceY, sourceWidth, sourceHeight, textureWidth, textureHeight) = geometry
                 configureBlend(true)

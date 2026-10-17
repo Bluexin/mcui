@@ -47,8 +47,6 @@ class WidgetXmlTest {
                     x = AnonymousExpressionIntermediate("17", CacheType.STATIC),
                     y = AnonymousExpressionIntermediate("22", CacheType.STATIC),
                     enabled = AnonymousExpressionIntermediate("three"),
-                    contentWidth = AnonymousExpressionIntermediate("100", CacheType.STATIC),
-                    contentHeight = AnonymousExpressionIntermediate("120", CacheType.STATIC),
                 )
             ),
             widget.children?.elements
@@ -56,21 +54,12 @@ class WidgetXmlTest {
 
         assertEquals(AnonymousExpressionIntermediate("awesome texture !!"), widget.texture)
 
-        assertEquals(AnonymousExpressionIntermediate("13 w"), widget.contentWidth)
-        assertEquals(AnonymousExpressionIntermediate("15 h"), widget.contentHeight)
-
-        assertEquals(AnonymousExpressionIntermediate("mia tooltip"), widget.tooltip)
-        assertEquals(AnonymousExpressionIntermediate("maybeh"), widget.active)
-
-        assertContains(assertNotNull(widget.onClickScript), "fanceh clicky")
-        assertContains(assertNotNull(widget.onMouseOverEventScript), "fanceh hover")
-        assertContains(assertNotNull(widget.onLoseFocusScript), "big sad")
-
-        val extra = assertNotNull(widget.extraScripts?.values)
-        val testExtra = assertNotNull(extra["testExtra"])
-        assertContains(testExtra, "return function(self)")
-        assertContains(testExtra, "return 42")
-        assertContains(testExtra, "end")
+        val interaction = assertNotNull(widget.interaction)
+        assertEquals("test_widget_all_id", interaction.id)
+        assertEquals(AnonymousExpressionIntermediate("13", CacheType.STATIC), interaction.width)
+        assertEquals(AnonymousExpressionIntermediate("15", CacheType.STATIC), interaction.height)
+        assertEquals(AnonymousExpressionIntermediate("maybeh"), interaction.active)
+        assertEquals(AnonymousExpressionIntermediate("true"), interaction.focusable)
     }
 
     @Test
@@ -92,13 +81,6 @@ class WidgetXmlTest {
         assertNull(widget.enabled)
         assertNull(widget.children)
         assertNull(widget.texture)
-        assertNull(widget.contentWidth)
-        assertNull(widget.contentHeight)
-        assertNull(widget.tooltip)
-        assertNull(widget.active)
-        assertNull(widget.onClickScript)
-        assertNull(widget.onMouseOverEventScript)
-        assertNull(widget.onLoseFocusScript)
-        assertNull(widget.extraScripts)
+        assertNull(widget.interaction)
     }
 }

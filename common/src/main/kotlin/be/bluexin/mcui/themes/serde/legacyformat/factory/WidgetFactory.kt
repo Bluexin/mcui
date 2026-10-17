@@ -10,8 +10,8 @@ import org.koin.core.component.inject
 
 /**
  * Widgets render exactly like [Group] in the new tree - there is no dedicated widget *element* :
- * interaction (contentWidth/contentHeight, tooltip, active, onClick/onMouseOver/onLoseFocus) is
- * deferred until the Lua rework phase adds it to every element via a shared model.
+ * interaction is the shared model on [Group.interaction] built by [createInteraction], same as
+ * any other element. Handlers themselves are assigned from script after load, not from XML.
  */
 @Single
 internal class WidgetFactory : LegacyFactory<WidgetXml, Group>(WidgetXml::class), KoinComponent {
@@ -26,7 +26,8 @@ internal class WidgetFactory : LegacyFactory<WidgetXml, Group>(WidgetXml::class)
         val transform = createTransform(input, context)
         val texture = input::texture.compileTextureCompat(context)
         val children = createChildren(input.children, context, registry)
+        val interaction = createInteraction(input.interaction, context)
 
-        Group(renderState, transform, children, texture)
+        Group(renderState, transform, children.toMutableList(), texture, interaction)
     }
 }

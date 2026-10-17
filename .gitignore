@@ -16,7 +16,8 @@ out
 
 # gradle
 build
-.gradle
+.gradle/
+.kotlin/
 
 # other
 eclipse
@@ -26,4 +27,4 @@ run/
 
 !/fabric/run/config/fabric_loader_dependencies.json
 
-/logs/
+logs/

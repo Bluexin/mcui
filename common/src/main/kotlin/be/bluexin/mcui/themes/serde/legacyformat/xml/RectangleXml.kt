@@ -3,6 +3,7 @@ package be.bluexin.mcui.themes.serde.legacyformat.xml
 import be.bluexin.mcui.themes.serde.legacyformat.xml.ElementXml.Companion.DEFAULT_NAME
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
 
 @Serializable
@@ -79,4 +80,7 @@ internal data class RectangleXml(
     @SerialName("texture")
     @XmlSerialName("texture")
     val texture: AnonymousExpressionIntermediate? = null,
+
+    @XmlElement
+    val interaction: InteractionXml? = null,
 ) : ElementXml, ElementXml.WithRenderState, ElementXml.WithTransform

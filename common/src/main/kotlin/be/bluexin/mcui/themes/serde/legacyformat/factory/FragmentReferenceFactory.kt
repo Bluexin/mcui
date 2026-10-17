@@ -1,6 +1,7 @@
 package be.bluexin.mcui.themes.serde.legacyformat.factory
 
 import be.bluexin.mcui.themes.elements.FragmentReference
+import be.bluexin.mcui.themes.elements.resolveVariables
 import be.bluexin.mcui.themes.miniscript.CValue
 import be.bluexin.mcui.themes.miniscript.LibHelper
 import be.bluexin.mcui.themes.serde.Factory
@@ -32,21 +33,11 @@ internal class FragmentReferenceFactory(
             if (it.hasExpression()) variables[varName] = it.type.expressionAdapter.compile(it)
         }
 
-        val expect = fragment.expect
-        val missing = expect.filter { (key, it) ->
-            variables[key]?.type != it.type
-        }
-        libHelper.pushContext(expect.mapValues { (_, it) -> it.type })
-        val defaults = missing.onEach { (varName, it) ->
-            if (it.hasExpression()) variables[varName] = it.type.expressionAdapter.compile(it)
-        }.keys
-        libHelper.popContext()
-        val realMissing = missing - defaults
-        if (realMissing.isNotEmpty()) {
-            val present = variables.keys
-            error("Missing variables $realMissing for ${input.id} (present : $present)")
-        }
+        runCatching { fragment.resolveVariables(variables, libHelper) }
+            .onFailure { error("${it.message} for ${input.id}") }
 
-        FragmentReference(renderState, transform, fragment.group, variables)
+        val interaction = createInteraction(input.interaction, context)
+
+        FragmentReference(renderState, transform, fragment.group, variables, interaction)
     }
 }
