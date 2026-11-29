@@ -5,6 +5,7 @@ import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.miniscript.CBoolean
 import be.bluexin.mcui.themes.miniscript.CDouble
 import be.bluexin.mcui.themes.miniscript.CInt
+import be.bluexin.mcui.themes.miniscript.CString
 import be.bluexin.mcui.themes.miniscript.api.GameContext
 import io.mockk.mockk
 import org.joml.Vector2d
@@ -37,12 +38,14 @@ class InteractionElementVisitorTest : AutoCloseKoinTest() {
         width: Double = 10.0,
         height: Double = 10.0,
         active: Boolean = true,
+        tooltip: String = "",
     ) = Interaction(
         id = id,
         width = CDouble { width },
         height = CDouble { height },
         active = if (active) CBoolean.TRUE else CBoolean.FALSE,
         focusable = CBoolean.TRUE,
+        tooltip = CString { tooltip },
     )
 
     private fun rectangle(name: String, x: Double, y: Double, z: Double, interaction: Interaction?) = Rectangle(
@@ -70,6 +73,13 @@ class InteractionElementVisitorTest : AutoCloseKoinTest() {
         assertEquals("a", hit?.interaction?.id)
         assertEquals(5.0, hit?.localX)
         assertEquals(5.0, hit?.localY)
+    }
+
+    @Test
+    fun `hit carries the evaluated tooltip`() {
+        val element =
+            rectangle("a", x = 0.0, y = 0.0, z = 0.0, interaction = interaction("a", tooltip = "line1\nline2"))
+        assertEquals("line1\nline2", InteractionElementVisitor().resolve(element, context(5.0, 5.0))?.tooltip)
     }
 
     @Test

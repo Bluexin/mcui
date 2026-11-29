@@ -43,6 +43,7 @@ internal sealed class LegacyFactory<IN : ElementXml, out OUT : Any>(
         val height = input::height.compileDouble(context)
         val active = input::active.compileBoolean(context)
         val focusable = input::focusable.compileBoolean(context)
+        val tooltip = input::tooltip.compileString(context)
         context.pop()
 
         return Interaction(
@@ -51,6 +52,7 @@ internal sealed class LegacyFactory<IN : ElementXml, out OUT : Any>(
             height = height ?: defaultHeight,
             active = active ?: CBoolean.TRUE,
             focusable = focusable ?: CBoolean.TRUE,
+            tooltip = tooltip ?: CString.EMPTY,
         )
     }
 

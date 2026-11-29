@@ -33,7 +33,8 @@ internal class InteractionElementVisitor : ElementVisitor {
         // (x0, y0), so the clickable box has to grow by the same factor to match what's rendered.
         val scale = transform.scaleOrOne()
         if (mx in x0..(x0 + interaction.width() * scale) && my in y0..(y0 + interaction.height() * scale)) {
-            lastHit = HitResult(interaction, (mx - x0) / scale, (my - y0) / scale)
+            // Evaluated here rather than later : fragment variables (e.g. `valueTooltip`) are only in scope during traversal.
+            lastHit = HitResult(interaction, (mx - x0) / scale, (my - y0) / scale, interaction.tooltip())
         }
     }
 
@@ -47,5 +48,5 @@ internal class InteractionElementVisitor : ElementVisitor {
         return lastHit
     }
 
-    data class HitResult(val interaction: Interaction, val localX: Double, val localY: Double)
+    data class HitResult(val interaction: Interaction, val localX: Double, val localY: Double, val tooltip: String = "")
 }

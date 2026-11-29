@@ -115,3 +115,7 @@ tasks {
         }
     }
 }
+// Keeps the dev resourcepack (which overrides the bundled theme) from going stale - see :hex_ts:devPack
+tasks.matching { it.name == "runClient" }.configureEach {
+    dependsOn(":hex_ts:devPack")
+}

@@ -3,6 +3,7 @@ package be.bluexin.mcui.themes.elements
 import be.bluexin.luajksp.annotations.LuajExpose
 import be.bluexin.mcui.themes.miniscript.CBoolean
 import be.bluexin.mcui.themes.miniscript.CDouble
+import be.bluexin.mcui.themes.miniscript.CString
 
 /**
  * Shared interaction capability attachable to any [Element] : bounds for hit-testing plus
@@ -28,6 +29,12 @@ data class Interaction(
     var height: CDouble,
     var active: CBoolean,
     var focusable: CBoolean,
+    /**
+     * Tooltip text shown while this interaction is the hovered one. Lines are separated by `\n`.
+     * Evaluated during hit-testing (so fragment variables are in scope) ; a blank result means
+     * no tooltip is shown. Non-nullable with an empty default for the same codegen reason as the handlers.
+     */
+    var tooltip: CString = CString.EMPTY,
     var onClick: (mouseX: Double, mouseY: Double, button: Int) -> Boolean = { _, _, _ -> false },
     var onScroll: (mouseX: Double, mouseY: Double, delta: Double) -> Boolean = { _, _, _ -> false },
     var onMouseEnter: (mouseX: Double, mouseY: Double) -> Unit = { _, _ -> },

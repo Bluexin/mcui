@@ -64,8 +64,11 @@ class InteractionScreen(
         poseStackTracker.withStack(poseStack) {
             modernElementRenderer.render(root, poseStack, Vector2d(mouseX.toDouble(), mouseY.toDouble()))
         }
-        dispatchHover(mouseX.toDouble(), mouseY.toDouble())
+        val hit = resolveHit(mouseX.toDouble(), mouseY.toDouble())
+        dispatchHover(hit)
         super.render(poseStack, mouseX, mouseY, partialTick)
+        // Last, so it draws on top of everything else.
+        hit?.tooltip?.takeIf(String::isNotBlank)?.let { renderTooltipText(poseStack, it, mouseX, mouseY) }
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
@@ -122,8 +125,15 @@ class InteractionScreen(
         return handled || super.charTyped(codePoint, modifiers)
     }
 
-    private fun dispatchHover(mouseX: Double, mouseY: Double) {
-        val hit = resolveHit(mouseX, mouseY)
+    /**
+     * Lines are split on `\n`, and each one is wrapped to half the screen width (as vanilla does).
+     */
+    private fun renderTooltipText(poseStack: PoseStack, text: String, mouseX: Int, mouseY: Int) {
+        val lines = text.lines().flatMap { font.split(Component.literal(it), width / 2) }
+        if (lines.isNotEmpty()) renderTooltip(poseStack, lines, mouseX, mouseY)
+    }
+
+    private fun dispatchHover(hit: InteractionElementVisitor.HitResult?) {
         val current = hit?.interaction
         if (current === hovered) return
 

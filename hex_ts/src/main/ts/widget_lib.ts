@@ -143,12 +143,22 @@ export function bindNamedHover(fragment: FragmentReference, id: string | undefin
     interaction.onMouseLeave = () => fragment.setVariable(variable, typedStaticValue(false))
 }
 
+/**
+ * Sets [tooltip] on [group]'s interaction. Lines are separated by `\n` ; a tooltip evaluating to a
+ * blank string is not shown. A plain string is taken as a literal, a CValue as an expression.
+ */
+export function setTooltip(group: Element | null, tooltip: Value | CValue | undefined): void {
+    if (tooltip === undefined) return
+    requireInteraction(group).tooltip = fromArg(tooltip, 'STRING') as CString
+}
+
 /** Arguments for button configuration */
 export interface ButtonArgs {
     xPos?: CDouble;
     yPos?: CDouble;
     width?: CInt;
     label?: CString;
+    tooltip?: Value | CValue;
     onClick?: Interaction['onClick'];
     variables?: Record<string, CValue>;
 }
@@ -164,6 +174,7 @@ export function loadButton(parent: Group, args: ButtonArgs): FragmentReference {
 
     const button = attachFragment(parent, "mcui.hex2:label_button", variables)
     bindHover(button)
+    setTooltip(button.group, args.tooltip)
     if (args.onClick) {
         requireInteraction(button.group).onClick = args.onClick
     }

@@ -135,6 +135,8 @@ components.named<AdhocComponentWithVariants>("java") {
 
 tasks {
     runClient {
+        // Keeps the dev resourcepack (which overrides the bundled theme) from going stale - see :hex_ts:devPack
+        dependsOn(":hex_ts:devPack")
         classpath += project.files(File(projectDir, "build/classes/kotlin/main"))
     }
     runServer {

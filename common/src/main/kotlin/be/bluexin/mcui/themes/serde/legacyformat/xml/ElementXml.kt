@@ -49,4 +49,8 @@ data class InteractionXml(
     @XmlElement
     @XmlSerialName("focusable")
     val focusable: AnonymousExpressionIntermediate? = null,
+
+    @XmlElement
+    @XmlSerialName("tooltip")
+    val tooltip: AnonymousExpressionIntermediate? = null,
 )

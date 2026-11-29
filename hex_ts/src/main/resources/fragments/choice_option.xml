@@ -13,8 +13,6 @@
         <variable key="hoverColour" type="INT" cache="STATIC">(int) (0x424242FF &amp; 0xAFAFAFFF)</variable>
         <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
     </expect>
-    <!-- valueTooltip is kept as an expect'ed variable for a future script to read, but there's no
-         tooltip rendering/display mechanism in the new Element system yet - tracked separately. -->
     <x>xPos</x>
     <y>yPos</y>
     <z>isHovered? 10: 0</z>
@@ -76,5 +74,6 @@
     <interaction id="choice_option">
         <width>initialWidth</width>
         <height>initialHeight</height>
+        <tooltip>valueTooltip</tooltip>
     </interaction>
 </bl:fragment>

@@ -1,7 +1,16 @@
 import type {CDouble, CInt, CString, CValue} from "@mcui/types/support";
 import type {FragmentReference} from "@mcui/types/generated/FragmentReference";
 import type {Group} from "@mcui/types/generated/Group";
-import {argToVariable, attachFragment, bindHover, fromArg, requireInteraction, typedStaticValue} from "./widget_lib";
+import {
+    argToVariable,
+    attachFragment,
+    bindHover,
+    fromArg,
+    requireInteraction,
+    setTooltip,
+    typedStaticValue,
+    type Value
+} from "./widget_lib";
 
 export interface DropdownOption {
     key: string;
@@ -17,6 +26,7 @@ export interface DropdownArgs {
     yPos?: CDouble;
     width?: CInt;
     label?: CString;
+    tooltip?: Value | CValue;
     setValue?: (newValue: CValue) => void;
     variables?: Record<string, CValue>;
     options: DropdownOption[];
@@ -45,6 +55,7 @@ function loadDropdown(parent: Group, args: DropdownArgs): FragmentReference {
 
     const dropdown = attachFragment(parent, "mcui.hex2:choice_dropdown", variables)
     bindHover(dropdown)
+    setTooltip(dropdown.group, args.tooltip)
     requireInteraction(dropdown.group).onClick = () => {
         const isOpen = dropdown.getVariable('isOpen')?.expression === 'true'
         dropdown.setVariable('isOpen', typedStaticValue(!isOpen))

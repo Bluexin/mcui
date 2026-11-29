@@ -1,6 +1,7 @@
 package be.bluexin.mcui.config
 
 import be.bluexin.mcui.Constants
+import be.bluexin.mcui.config.Settings.updates
 import be.bluexin.mcui.logger
 import be.bluexin.mcui.platform.Services
 import be.bluexin.mcui.util.trace
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import net.minecraft.resources.ResourceLocation
+import kotlin.time.Duration.Companion.milliseconds
 
 // TODO : componentize
 object Settings {
@@ -63,7 +65,7 @@ object Settings {
 
     fun register(setting: Setting<*>): Property {
         val config = registerNamespace(setting.namespace)
-        logger.info("Registering Setting ${setting.namespace}/${setting.key}")
+        logger.debug("Registering Setting {}/{}", setting.namespace, setting.key)
         @Suppress("UNCHECKED_CAST")
         registry[setting.namespace to setting.key] = setting as Setting<Any>
         return config.register(setting.key, setting.write(setting.defaultValue), setting.comment, setting.type).also {
@@ -77,7 +79,7 @@ object Settings {
 
     fun clear(namespace: ResourceLocation): Configuration? = configurations.remove(namespace)?.also {
         it.clear()
-        logger.info("Clearing $namespace")
+        logger.debug("Clearing {}", namespace)
     }
 
     private fun notifyUpdate(namespace: ResourceLocation) {
@@ -88,7 +90,7 @@ object Settings {
 
     private fun registerNamespace(namespace: ResourceLocation): Configuration {
         return configurations.getOrPut(namespace) {
-            logger.info("Registering namespace $namespace")
+            logger.debug("Registering namespace {}", namespace)
             Services.PLATFORM.config(namespace)
         }
     }
@@ -115,7 +117,7 @@ object Settings {
                         }
                     }
                     @OptIn(ExperimentalCoroutinesApi::class) // for onTimeout
-                    onTimeout(5_000) { // Timeout reached
+                    onTimeout(5_000.milliseconds) { // Timeout reached
                         if (lastValue != null) {
                             lastValue?.let { emit(it) }
                             lastValue = null

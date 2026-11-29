@@ -3,14 +3,24 @@ import type {ChoiceSetting} from "@mcui/types/generated/ChoiceSetting";
 import type {Element} from "@mcui/types/generated/Element";
 import type {Group} from "@mcui/types/generated/Group";
 import type {Setting} from "@mcui/types/generated/Setting";
-import type {LKResourceLocation} from "@mcui/types/support";
+import type {CValue, LKResourceLocation} from "@mcui/types/support";
 import {createCheckbox} from "./checkbox_support";
 import {createDropdown, type Dropdown} from "./choice_dropdown_support";
 import {addBackButton, addButtonToPage, addMenu, addMenuPage, type Menu, type MenuPage} from "./menu_support";
-import {loadButton, loadCancelApplyButtons, resourceLocation, typedFrameValue, typedStaticValue} from "./widget_lib";
+import {
+    loadButton,
+    loadCancelApplyButtons,
+    resourceLocation,
+    typedFrameValue,
+    typedStaticValue,
+    type Value
+} from "./widget_lib";
 
-// Tooltips aren't rendered by the engine yet, so they're dropped here rather than threaded through
-// half-wired - see be.bluexin.mcui.themes.elements.Interaction for the current Element capabilities.
+function settingTooltip(setting: Setting): Value | CValue | undefined {
+    return setting.commentKey
+        ? typedStaticValue(`format("${setting.commentKey}")`, 'STRING', true)
+        : setting.comment ?? undefined
+}
 
 function settingsTabName(id: string): string {
     return `format("mcui.screen.settings.theme", format("mcui.theme.${id.replaceAll(':', '.')}.name"))`
@@ -96,6 +106,7 @@ function booleanSettingButton(parent: Group, setting: BooleanSetting, index: num
         yPos: index * 20 + 10,
         width: 160,
         label: typedFrameValue(fullLabel, 'STRING', true),
+        tooltip: settingTooltip(setting),
         currentValue: typedFrameValue(`settings.boolean("${setting.namespace.string}", "${setting.key.string}")`, 'BOOLEAN'),
         onClick: (checkbox) => {
             const newVal = !setting.getValue()
@@ -113,6 +124,7 @@ function choiceSettingButton(parent: Group, setting: ChoiceSetting, index: numbe
         currentValue: typedFrameValue(`settings.string("${setting.namespace.string}", "${setting.key.string}")`, 'STRING', true),
         key: screenLocalKey,
         label: typedStaticValue(`format("${screenLocalKey}.name")`, 'STRING', true),
+        tooltip: settingTooltip(setting),
         yPos: index * 20 + 10,
         width: 160,
         options: setting.values.map(it => ({

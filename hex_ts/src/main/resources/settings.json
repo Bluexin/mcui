@@ -3,7 +3,7 @@
     "key": "hud:vertical_hotbar",
     "type": "boolean",
     "defaultValue": true,
-    "comment": "Whether to show a vertical hotbar (true = vertical, false = horizontal)"
+    "comment": "Whether to show a vertical hotbar (enabled = vertical, disabled = horizontal)"
   },
   {
     "key": "hud:health_offset_x",
