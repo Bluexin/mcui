@@ -91,6 +91,34 @@ data object UnknownCValueMapper: LKMapper<CValue<*>> {
 }
 
 /**
+ * A script-supplied variable expression whose compilation is deferred until the receiving fragment's
+ * `<expect>` context is known (see [be.bluexin.mcui.themes.elements.resolveVariables]).
+ */
+@LuajMapped(DeferredCValueMapper::class, import = "support")
+class DeferredCValue(val intermediate: NamedExpressionIntermediate)
+
+data object DeferredCValueMapper : LKMapper<DeferredCValue> {
+    override fun fromLua(value: LuaValue): DeferredCValue {
+        if (!value.istable()) argError(1, "Expected table - found $value")
+        val expression = value["expression"].checkjstring()
+        val cacheType = if (value["cache"].isnil()) null else CacheTypeMapper.fromLua(value["cache"])
+        val type = value["type"].checkjstring()?.let(JelType::valueOf) ?: JelType.ERROR
+        return DeferredCValue(
+            if (cacheType == null) NamedExpressionIntermediate(type, expression)
+            else NamedExpressionIntermediate(type, expression, cacheType)
+        )
+    }
+
+    override fun toLua(value: DeferredCValue): LuaValue = LuaValue.tableOf(
+        arrayOf(
+            LuaValue.valueOf("expression"), LuaValue.valueOf(value.intermediate.expression),
+            LuaValue.valueOf("cache"), LuaValue.valueOf(value.intermediate.cacheType.toString()),
+            LuaValue.valueOf("type"), LuaValue.valueOf(value.intermediate.type.name),
+        )
+    )
+}
+
+/**
  * Maps an expression that should return an int.
  */
 data object CIntMapper : CValueMapper<CInt, Int>(IntExpressionAdapter::compile) {

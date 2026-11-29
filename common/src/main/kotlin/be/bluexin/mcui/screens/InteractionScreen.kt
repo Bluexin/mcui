@@ -1,7 +1,7 @@
 package be.bluexin.mcui.screens
 
 import be.bluexin.mcui.Constants
-import be.bluexin.mcui.themes.elements.Group
+import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.elements.Interaction
 import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.elements.visitor.interaction.InteractionElementVisitor
@@ -11,6 +11,7 @@ import be.bluexin.mcui.themes.miniscript.PartialTicksTracker
 import be.bluexin.mcui.themes.miniscript.PoseStackTracker
 import be.bluexin.mcui.themes.miniscript.api.GameContext
 import be.bluexin.mcui.themes.miniscript.profile
+import be.bluexin.mcui.themes.scripting.LuaSourceMaps
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
@@ -24,7 +25,7 @@ import org.koin.core.component.inject
  */
 class InteractionScreen(
     private val screenId: ResourceLocation,
-    private val root: Group,
+    private val root: Element,
 ) : Screen(Component.literal(screenId.toString())), KoinComponent {
 
     private val partialTicksTracker: PartialTicksTracker by inject()
@@ -168,6 +169,9 @@ private inline fun <T> Interaction.safeInvoke(what: String, call: Interaction.()
     try {
         call()
     } catch (e: Throwable) {
-        Constants.LOG.error("Handler '$what' on interaction '$id' threw", e)
+        Constants.LOG.error(
+            "Handler '$what' on interaction '$id' threw : ${LuaSourceMaps.translate(e.message ?: e.toString())}",
+            e
+        )
         null
     }

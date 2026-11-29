@@ -10,6 +10,7 @@ internal interface Factory<in IN : Any, out OUT : Any> {
         fun nested(path: String)
         fun pop()
         fun error(message: String)
+        fun debug(message: String)
         fun loadFragment(id: ResourceLocation): Fragment?
 
         companion object {

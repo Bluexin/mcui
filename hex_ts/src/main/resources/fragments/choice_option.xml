@@ -1,6 +1,8 @@
-<bl:widget xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/widget-schema-alpha" name="choice_option">
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="choice_option">
     <expect>
         <variable key="thisValue" type="STRING"/>
+        <variable key="currentValue" type="STRING">""</variable>
+        <variable key="isSelected" type="BOOLEAN">currentValue.equals(thisValue)</variable>
         <variable key="translateValue" type="STRING">format(thisValue.replace(":", ".") + ".name")</variable>
         <variable key="valueTooltip" type="STRING">format(thisValue.replace(":", ".") + ".description")</variable>
         <variable key="initialWidth" type="INT" cache="STATIC">120</variable>
@@ -11,12 +13,11 @@
         <variable key="hoverColour" type="INT" cache="STATIC">(int) (0x424242FF &amp; 0xAFAFAFFF)</variable>
         <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
     </expect>
-    <contentWidth>initialWidth</contentWidth>
-    <contentHeight>initialHeight</contentHeight>
+    <!-- valueTooltip is kept as an expect'ed variable for a future script to read, but there's no
+         tooltip rendering/display mechanism in the new Element system yet - tracked separately. -->
     <x>xPos</x>
     <y>yPos</y>
     <z>isHovered? 10: 0</z>
-    <tooltip>valueTooltip</tooltip>
     <children>
         <elementGroup name="button">
             <children>
@@ -24,10 +25,10 @@
                     <x>isHovered? -initialWidth * 0.05: 0</x>
                     <y>isHovered? -initialHeight * 0.05: 0</y>
                     <scale>isHovered? 1.1: 1.0</scale>
-                    <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+                    <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
                     <children>
                         <glRectangle> <!-- left part of label -->
-                            <rgba>isHovered? hoverColour: colour</rgba>
+                            <rgba>(isHovered || isSelected)? hoverColour: colour</rgba>
                             <srcX cache="STATIC">0.0</srcX>
                             <srcY cache="STATIC">0.0</srcY>
                             <srcW cache="STATIC">24.0</srcW>
@@ -37,7 +38,7 @@
                         </glRectangle>
 
                         <glRectangle> <!-- middle part of label -->
-                            <rgba>isHovered? hoverColour: colour</rgba>
+                            <rgba>(isHovered || isSelected)? hoverColour: colour</rgba>
                             <x cache="STATIC">6</x>
                             <srcX cache="STATIC">24.0</srcX>
                             <srcY cache="STATIC">0.0</srcY>
@@ -48,7 +49,7 @@
                         </glRectangle>
 
                         <glRectangle> <!-- right part of label -->
-                            <rgba>isHovered? hoverColour: colour</rgba>
+                            <rgba>(isHovered || isSelected)? hoverColour: colour</rgba>
                             <x>initialWidth - 6</x>
                             <srcX cache="STATIC">50.0</srcX>
                             <srcY cache="STATIC">0.0</srcY>
@@ -68,20 +69,12 @@
         </elementGroup>
     </children>
 
-    <onClick>
-        local self = --[[---@type Widget]]...
-        -- direct parent is the content widget of the choice button
-        local parent = --[[---@type Widget]] self.parentElement.parentElement
-        -- safety check to make sure this wasn't included in some odd place
-        if type(parent) == 'Widget' and parent.extra.setValue then
-        parent.extra.setValue(self.getVariable('thisValue'))
-        end
-
-        return true
-    </onClick>
-
-    <onMouseOver>
-        local button, _, _, entered = ...
-        button.setVariable('isHovered', { type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC' })
-    </onMouseOver>
-</bl:widget>
+    <!--
+    Click and hover are now assigned from script onto this fragment's own interaction, not declared
+    inline here - see widget_lib.ts for the pattern (Interaction.onClick/onMouseEnter/onMouseLeave).
+    -->
+    <interaction id="choice_option">
+        <width>initialWidth</width>
+        <height>initialHeight</height>
+    </interaction>
+</bl:fragment>

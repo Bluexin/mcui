@@ -22,12 +22,13 @@ import be.bluexin.mcui.commands.McuiCommand
 import be.bluexin.mcui.config.ConfigHandler
 import be.bluexin.mcui.logger
 import be.bluexin.mcui.screens.InteractionScreen
-import be.bluexin.mcui.themes.elements.Element
-import be.bluexin.mcui.themes.elements.Hud
+import be.bluexin.mcui.themes.elements.*
 import be.bluexin.mcui.themes.loader.AbstractThemeLoader
 import be.bluexin.mcui.themes.loader.SettingsLoader
 import be.bluexin.mcui.themes.loader.TexturesFallbackHandler
 import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
+import be.bluexin.mcui.themes.miniscript.CBoolean
+import be.bluexin.mcui.themes.scripting.LuaSourceMaps
 import be.bluexin.mcui.util.Client
 import be.bluexin.mcui.util.Client.resourceManager
 import be.bluexin.mcui.util.debug
@@ -71,7 +72,7 @@ class ThemeManager(
 
     /**
      * Map of all screen IDs to the themes which registered an implementation for it (and their callback)
-     * TODO: This is not filtered for "valid" screen IDs !
+     * This is not filtered for "valid" screen IDs, see [allScreenIds] (supported only) and [debugScreenIds] (all).
      * map<screenId, map<themeId, screenCallback>>
      */
     private val availableThemeScreens =
@@ -254,7 +255,11 @@ class ThemeManager(
         }
     }
 
-    val allScreenIds get() = availableThemeScreens.keys
+    /** Screen IDs supported by the mod, for user-facing theme selection. */
+    val allScreenIds get() = availableThemeScreens.keys.filter { it in ThemeAnalyzer.SUPPORTED_SCREENS }
+
+    /** Every screen ID any theme registered, supported or not. Only meant for debug tooling. */
+    val debugScreenIds get() = availableThemeScreens.keys
 
     fun getAllScreens(screenId: ResourceLocation): Map<ResourceLocation, (Element) -> Unit> =
         availableThemeScreens[screenId].orEmpty()
@@ -278,20 +283,33 @@ class ThemeManager(
     /**
      * This will not cache and is exposed for use in debug commands !
      *
-     * Loads the screen's root `<widget>` (keyed by [screenId] in the theme's `widgets/` folder, via
-     * whichever [AbstractThemeLoader] handles the theme's format), runs the theme's registered
-     * wire-up callback against it (letting the script look up children by
-     * [be.bluexin.mcui.themes.elements.Interaction.id] and assign handlers), and wraps it in an
+     * Builds a fresh, empty root [Group] for [screenId] - not loaded from any file (there's nothing
+     * for a screen's root to declare : no visuals, no interaction of its own), just a bare canvas the
+     * theme's registered wire-up callback populates via [Group.addChild], looking up what it adds by
+     * [be.bluexin.mcui.themes.elements.Interaction.id] to assign handlers - then wraps it in an
      * [InteractionScreen].
-     * @return null when the theme doesn't implement this screen, or it couldn't be loaded
+     *
+     * The callback runs scripted (TS/Lua) content, so it's guarded here the same way
+     * [LuaJManager.runMainScript] already is : a throw only logs and leaves [root] with whatever
+     * partial content it built before failing, rather than propagating out of what can be a resource
+     * reload's own `CompletableFuture` chain (cancelling the whole reload, not just this one screen).
+     * @return null when the theme doesn't implement this screen
      */
     fun getThemeScreen(screenId: ResourceLocation, themeId: ResourceLocation): Screen? {
         if (screenId == ThemeAnalyzer.HUD) return null // the HUD is not an interactive screen
         val callback = getAllScreens(screenId)[themeId] ?: return null
-        val theme = themeList[themeId] ?: return null
-        val root = themeLoaderRegistry.resolve(theme.metadata)?.buildWidgetRoot(resourceManager, theme, screenId)
-            ?: return null
-        callback(root)
+        val root = Group(
+            renderState = RenderState(CBoolean.TRUE, screenId.toString()),
+            transform = Transform.ZERO,
+            children = mutableListOf(),
+            texture = null,
+            interaction = null,
+        )
+        try {
+            callback(root)
+        } catch (e: Throwable) {
+            logger.error(LuaSourceMaps.translate(e.message ?: e.toString()), e)
+        }
         return InteractionScreen(screenId, root)
     }
 

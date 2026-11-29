@@ -28,6 +28,23 @@ tasks.named<ProcessResources>("processResources") {
     filesMatching("pack.mcmeta") {
         expand(properties.toMap())
     }
+
+    // The hex2 theme's source (XML/textures/theme metadata, plus its scripting in TypeScript) lives
+    // entirely under :hex_ts now - merge both the static resources and the compiled Lua into this
+    // module's resources so hex2 still ships as part of the mod jar. This is one-directional at the
+    // task level even though :hex_ts also depends on :common (for its typings) - :hex_ts's typings
+    // task only needs :common:kspKotlin, which doesn't depend on :common:processResources, so there's
+    // no cycle.
+    dependsOn(":hex_ts:buildLua")
+    from(project(":hex_ts").layout.projectDirectory.dir("src/main/resources")) {
+        into("assets/mcui/themes/hex2")
+    }
+    from(project(":hex_ts").layout.projectDirectory.dir("dist")) {
+        // .lua.map ships alongside its .lua so LuaSourceMaps can translate error locations back to
+        // the original TS source - see be.bluexin.mcui.themes.scripting.LuaSourceMaps.
+        include("*.lua", "*.lua.map")
+        into("assets/mcui/themes/hex2/scripts")
+    }
 }
 
 // --- NPM package assembly for TypeScript typings ---
@@ -85,7 +102,7 @@ val writeNpmTypingsIndex by tasks.registering {
         val content = """
             /// <reference path="./support.d.ts" />
             /// <reference path="./settings.d.ts" />
-            /// <reference path="./theme.d.ts" />
+            /// <reference path="./generated/theme.d.ts" />
             // Generated module typings are available under the subpath "generated".
             // Example: import type { Setting } from "@mcui/types/generated/Setting";
         """.trimIndent()

@@ -28,11 +28,12 @@ internal class FragmentFactory(
         val transform = createTransform(input, context)
         val texture = input::texture.compileTextureCompat(context)
         val children = createChildren(input.children, context, registry)
+        val interaction = createInteraction(input.interaction, context)
 
         libHelper.popContext()
 
         Fragment(
-            group = Group(renderState, transform, children.toMutableList(), texture, interaction = null),
+            group = Group(renderState, transform, children.toMutableList(), texture, interaction),
             expect = variables
         )
     }

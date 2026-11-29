@@ -6,6 +6,7 @@ import be.bluexin.mcui.themes.elements.access.RawElementAccess
 import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.miniscript.CResourceLocation
 import be.bluexin.mcui.themes.miniscript.CUnit
+import org.luaj.vm2.LuaTable
 import org.luaj.vm2.LuaValue
 
 @LuajExpose
@@ -14,7 +15,7 @@ data class RawElement(
     override val transform: Transform,
     val expression: CUnit,
     val texture: CResourceLocation?,
-    override val interaction: Interaction?,
+    @set:LuajExclude override var interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
@@ -39,4 +40,6 @@ data class RawElement(
 
     @LuajExclude
     override fun toLua(): LuaValue = RawElementAccess(this)
+
+    override var extra: LuaTable = LuaTable()
 }

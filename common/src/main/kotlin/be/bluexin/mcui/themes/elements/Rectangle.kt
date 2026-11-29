@@ -8,6 +8,7 @@ import be.bluexin.mcui.themes.elements.visitor.GLOperations.Companion.withColor
 import be.bluexin.mcui.themes.miniscript.CDouble
 import be.bluexin.mcui.themes.miniscript.CInt
 import be.bluexin.mcui.themes.miniscript.CResourceLocation
+import org.luaj.vm2.LuaTable
 import org.luaj.vm2.LuaValue
 
 @LuajExpose
@@ -15,7 +16,7 @@ data class Rectangle(
     val renderState: RenderState,
     override val transform: Transform,
     val geometry: Geometry,
-    override val interaction: Interaction?,
+    @set:LuajExclude override var interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
@@ -63,4 +64,6 @@ data class Rectangle(
 
     @LuajExclude
     override fun toLua(): LuaValue = RectangleAccess(this)
+
+    override var extra: LuaTable = LuaTable()
 }

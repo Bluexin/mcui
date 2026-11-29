@@ -19,11 +19,7 @@
       ]
     },
     "fragments": {
-      "description": "Path to fragments directory from theme root. Defaults to 'fragments'.",
-      "type": "string"
-    },
-    "widgets": {
-      "description": "Path to widgets directory from theme root. Defaults to 'widgets'.",
+      "description": "Path to fragments directory from theme root. Defaults to 'fragments'. Also where interactive screens' root elements are looked up.",
       "type": "string"
     },
     "scripts": {

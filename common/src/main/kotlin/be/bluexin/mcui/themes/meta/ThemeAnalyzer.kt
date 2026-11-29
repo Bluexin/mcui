@@ -3,6 +3,7 @@ package be.bluexin.mcui.themes.meta
 import be.bluexin.mcui.Constants
 import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.scripting.LuaJManager
+import be.bluexin.mcui.themes.scripting.LuaSourceMaps
 import net.minecraft.resources.ResourceLocation
 import org.koin.core.annotation.Single
 
@@ -30,7 +31,7 @@ class ThemeAnalyzer(
                 val resultValue = retVal.arg(2)
 
                 if (!result) {
-                    failureReport { "Failed to run scripts for theme ${theme.id} : $resultValue" }
+                    failureReport { "Failed to run scripts for theme ${theme.id} : ${LuaSourceMaps.translate(resultValue.toString())}" }
                 } else {
                     successReport { "Successfully run scripts for ${theme.id}, result: $resultValue" }
                 }
@@ -42,5 +43,12 @@ class ThemeAnalyzer(
     companion object {
         val HUD = ResourceLocation(Constants.MOD_ID, "hud")
         val MCUI_SETTINGS = ResourceLocation(Constants.MOD_ID, "settings")
+
+        /**
+         * Screen IDs the mod actually opens and lets users pick a theme for.
+         * Themes may register other screens (e.g. test screens) : those stay reachable through the debug
+         * command, but are not offered in the theme selection UI.
+         */
+        val SUPPORTED_SCREENS: Set<ResourceLocation> = setOf(HUD, MCUI_SETTINGS)
     }
 }

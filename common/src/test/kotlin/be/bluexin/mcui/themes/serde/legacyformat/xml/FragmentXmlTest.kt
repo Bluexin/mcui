@@ -4,10 +4,7 @@ import be.bluexin.mcui.themes.miniscript.CacheType
 import be.bluexin.mcui.themes.miniscript.serialization.JelType
 import kotlinx.serialization.decodeFromString
 import nl.adaptivity.xmlutil.serialization.XML
-import kotlin.test.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.*
 
 class FragmentXmlTest {
 
@@ -61,6 +58,13 @@ class FragmentXmlTest {
             ),
             fragment.children?.elements
         )
+
+        val interaction = assertNotNull(fragment.interaction)
+        assertEquals("test_fragment_all_id", interaction.id)
+        assertEquals(AnonymousExpressionIntermediate("13", CacheType.STATIC), interaction.width)
+        assertEquals(AnonymousExpressionIntermediate("15", CacheType.STATIC), interaction.height)
+        assertEquals(AnonymousExpressionIntermediate("maybeh"), interaction.active)
+        assertEquals(AnonymousExpressionIntermediate("true"), interaction.focusable)
     }
 
     @Test
@@ -82,6 +86,7 @@ class FragmentXmlTest {
         assertNull(fragment.enabled)
         assertNull(fragment.texture)
         assertNull(fragment.children)
+        assertNull(fragment.interaction)
     }
 
     @Test
@@ -113,5 +118,6 @@ class FragmentXmlTest {
         assertNull(fragment.enabled)
         assertNull(fragment.texture)
         assertNull(fragment.children)
+        assertNull(fragment.interaction)
     }
 }

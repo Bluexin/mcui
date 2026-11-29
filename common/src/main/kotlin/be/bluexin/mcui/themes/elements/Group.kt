@@ -7,6 +7,7 @@ import be.bluexin.mcui.themes.elements.access.GroupAccess
 import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.miniscript.CResourceLocation
 import org.joml.Vector2d
+import org.luaj.vm2.LuaTable
 import org.luaj.vm2.LuaValue
 
 @LuajExpose
@@ -15,7 +16,7 @@ data class Group(
     override val transform: Transform,
     val children: MutableList<Element>,
     val texture: CResourceLocation?,
-    override val interaction: Interaction?,
+    @set:LuajExclude override var interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
@@ -38,7 +39,7 @@ data class Group(
             )
 
             // Visit children in z-order
-            children.sortedBy { it.transform.z() }.forEach { child ->
+            children.sortedBy { it.sortZ(context) }.forEach { child ->
                 child.visit(visitor, relativeContext)
             }
 
@@ -96,4 +97,6 @@ data class Group(
     fun clearChildren() {
         children.clear()
     }
+
+    override var extra: LuaTable = LuaTable()
 }

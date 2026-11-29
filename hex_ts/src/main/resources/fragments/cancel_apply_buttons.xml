@@ -1,4 +1,4 @@
-<bl:widget xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/widget-schema-alpha" name="cancel_apply_buttons">
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="cancel_apply_buttons">
     <expect>
         <variable key="cancel_text" type="STRING" cache="STATIC">format("mcui.screen.cancel")</variable>
         <variable key="apply_text" type="STRING" cache="STATIC">format("mcui.screen.apply")</variable>
@@ -13,18 +13,14 @@
         <variable key="isApplyHovered" type="BOOLEAN" cache="STATIC">false</variable>
         <variable key="oneButtonWidth" type="INT">initialWidth / 2 - padding / 2</variable>
     </expect>
-    <contentWidth cache="STATIC">0</contentWidth>
-    <contentHeight cache="STATIC">0</contentHeight>
     <x>xPos</x>
     <y>yPos</y>
     <z>isCancelHovered || isApplyHovered? 10: 0</z>
     <children>
-        <widget name="cancel">
+        <elementGroup name="cancel">
             <x cache="STATIC">0</x>
             <y cache="STATIC">0</y>
             <z>isCancelHovered? 10: 0</z>
-            <contentWidth>oneButtonWidth</contentWidth>
-            <contentHeight>initialHeight</contentHeight>
             <children>
                 <elementGroup name="bg">
                     <x>isCancelHovered? -oneButtonWidth * 0.05: 0</x>
@@ -71,28 +67,17 @@
                     <text>cancel_text</text>
                 </glString>
             </children>
-            <onMouseOver>
-                local self, _, _, entered = ...
-                self.parentElement.setVariable('isCancelHovered', { type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC' })
-            </onMouseOver>
-            <onClick>
-                --- @type Widget
-                local self = ...
 
-                --- @type Widget
-                local parent = self.parentElement.parentElement.parentElement
-                if parent.extra.cancel then
-                    parent.extra.cancel()
-                end
-                return true
-            </onClick>
-        </widget>
-        <widget name="apply">
+            <!-- Hover/click bound from script by loadCancelApplyButtons (see widget_lib.ts), via findById("cancel"). -->
+            <interaction id="cancel">
+                <width>oneButtonWidth</width>
+                <height>initialHeight</height>
+            </interaction>
+        </elementGroup>
+        <elementGroup name="apply">
             <x>oneButtonWidth + padding</x>
             <y cache="STATIC">0</y>
             <z>isApplyHovered? 10: 0</z>
-            <contentWidth>oneButtonWidth</contentWidth>
-            <contentHeight>initialHeight</contentHeight>
             <children>
                 <elementGroup name="bg">
                     <x>isApplyHovered? -oneButtonWidth * 0.05: 0</x>
@@ -139,22 +124,13 @@
                     <text>apply_text</text>
                 </glString>
             </children>
-            <onMouseOver>
-                local self, _, _, entered = ...
-                self.parentElement.setVariable('isApplyHovered', { type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC' })
-            </onMouseOver>
-            <onClick>
-                --- @type Widget
-                local self = ...
 
-                --- @type Widget
-                local parent = self.parentElement.parentElement.parentElement
-                if parent.extra.apply then
-                    parent.extra.apply()
-                end
-                return true
-            </onClick>
-        </widget>
+            <!-- Hover/click bound from script by loadCancelApplyButtons (see widget_lib.ts), via findById("apply"). -->
+            <interaction id="apply">
+                <width>oneButtonWidth</width>
+                <height>initialHeight</height>
+            </interaction>
+        </elementGroup>
 
         <glString name="debug">
             <enabled>settings.boolean("mcui:hex2", "debug:debug_mode")</enabled>
@@ -164,4 +140,4 @@
             <shadow cache="STATIC">false</shadow>
         </glString>
     </children>
-</bl:widget>
+</bl:fragment>

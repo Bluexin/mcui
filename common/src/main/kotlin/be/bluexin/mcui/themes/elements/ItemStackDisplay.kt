@@ -7,6 +7,7 @@ import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.miniscript.CInt
 import be.bluexin.mcui.themes.miniscript.api.GameContext
 import be.bluexin.mcui.themes.miniscript.api.MiniscriptItemStack
+import org.luaj.vm2.LuaTable
 import org.luaj.vm2.LuaValue
 
 @LuajExpose
@@ -14,7 +15,7 @@ data class ItemStackDisplay(
     val renderState: RenderState,
     override val transform: Transform,
     val properties: ItemSlotProperties,
-    override val interaction: Interaction?,
+    @set:LuajExclude override var interaction: Interaction?,
 ) : Element {
 
     @LuajExclude
@@ -49,4 +50,6 @@ data class ItemStackDisplay(
 
     @LuajExclude
     override fun toLua(): LuaValue = ItemStackDisplayAccess(this)
+
+    override var extra: LuaTable = LuaTable()
 }

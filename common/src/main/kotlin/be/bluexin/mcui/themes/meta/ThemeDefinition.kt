@@ -20,7 +20,6 @@ data class ThemeDefinition(
     val hud: ResourceLocation?,
     val settings: ResourceLocation?,
     val fragments: Map<ResourceLocation, ResourceLocation>,
-    val widgets: Map<ResourceLocation, ResourceLocation>,
     val scripts: Map<ResourceLocation, ResourceLocation>,
 ) {
     /**
@@ -46,7 +45,6 @@ data class ThemeMetadata(
     val version: String = UNKNOWN_VERSION,
     val format: ThemeFormat,
     val fragments: String = "fragments",
-    val widgets: String = "widgets",
     val scripts: String = "scripts",
     /**
      * Format id selecting the theme's [ThemeLoader][be.bluexin.mcui.themes.loader.ThemeLoaderRegistry]

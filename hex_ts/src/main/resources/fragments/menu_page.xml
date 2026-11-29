@@ -1,0 +1,29 @@
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="menu_page">
+    <expect>
+        <variable key="pageKey" type="STRING"/>
+        <variable key="parentPageKey" type="STRING"/>
+        <variable key="isOpen" type="BOOLEAN" cache="STATIC">false</variable>
+    </expect>
+    <children>
+        <elementGroup name="content">
+            <x>scaledwidth / 2</x>
+            <y>scaledheight / 2</y>
+            <enabled>isOpen</enabled>
+            <!-- id purely so a script can findById("content") to attach children into this
+                 recentred coordinate frame - not meant to be clickable itself. -->
+            <interaction id="content">
+                <active>false</active>
+            </interaction>
+        </elementGroup>
+        <glString name="debug">
+            <enabled>isOpen &amp;&amp; settings.boolean("mcui:hex2", "debug:debug_mode")</enabled>
+            <text>"menu_page " + parentPageKey + "/" + pageKey</text>
+            <rgba cache="STATIC">0x0B8B00</rgba>
+            <x>5</x>
+            <y>scaledheight - 25</y>
+        </glString>
+    </children>
+
+    <!-- "close" (navigate back to parentPageKey) is now a plain TS closure - see menu_support.ts's
+         MenuPage.close - rather than an XML-declared `extra` callback. -->
+</bl:fragment>

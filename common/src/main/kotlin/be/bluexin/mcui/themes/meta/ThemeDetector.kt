@@ -72,7 +72,6 @@ internal class ThemeDetectorImpl : ThemeDetector {
             hud = hudRl,
             settings = if (format == ThemeFormat.MODERN_LEGACY_SAOUI) resourceManager.findThemeSettings(themeRoot) else null,
             fragments = resourceManager.findThemeResources(themeId, themeRoot, "fragments"),
-            widgets = emptyMap(),
             scripts = emptyMap(),
         )
     }
@@ -116,7 +115,6 @@ internal class ThemeDetectorImpl : ThemeDetector {
             hud = hud,
             settings = resourceManager.findThemeSettings(themeRoot),
             fragments = resourceManager.findThemeResources(themeId, themeRoot, themeMetadata.fragments),
-            widgets = resourceManager.findThemeResources(themeId, themeRoot, themeMetadata.widgets),
             scripts = resourceManager.findThemeResources(themeId, themeRoot, themeMetadata.scripts, setOf("lua")),
         )
     }

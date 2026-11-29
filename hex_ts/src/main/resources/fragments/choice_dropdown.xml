@@ -1,4 +1,4 @@
-<bl:widget xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/widget-schema-alpha" name="choice_dropdown">
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="choice_dropdown">
     <expect>
         <variable key="label" type="STRING"/>
         <variable key="currentValue" type="STRING"/>
@@ -15,19 +15,20 @@
         <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
         <variable key="isOpen" type="BOOLEAN" cache="STATIC">false</variable>
     </expect>
-    <contentWidth>initialWidth</contentWidth>
-    <contentHeight>initialHeight</contentHeight>
     <x>xPos</x>
     <y>yPos</y>
     <z>isHovered? 10: isOpen? 1: 0</z>
     <children>
-        <widget name="content">
+        <elementGroup name="content">
             <x>initialWidth + 2</x>
             <y cache="STATIC">0</y>
             <enabled>isOpen</enabled>
-            <contentWidth cache="STATIC">0</contentWidth>
-            <contentHeight cache="STATIC">0</contentHeight>
-        </widget>
+            <!-- id purely so a script can findById("content") to attach the option list into -
+                 not meant to be clickable itself. -->
+            <interaction id="content">
+                <active>false</active>
+            </interaction>
+        </elementGroup>
 
         <elementGroup name="button">
             <children>
@@ -86,32 +87,15 @@
         </elementGroup>
     </children>
 
-    <onClick>
-        local self = --[[---@type Widget]]...
-        local wl = require 'widgetlib'
-        local util = require 'util'
-
-        local isOpen = self.getVariable('isOpen')
-
-        if util.string_to_boolean(isOpen.expression) then
-            self.setVariable('isOpen', wl.tstatic(false))
-        else
-            self.setVariable('isOpen', wl.tstatic(true))
-            self.setFocus()
-        end
-
-        return true
-    </onClick>
-
-    <onMouseOver>
-        local button, _, _, entered = ...
-        button.setVariable('isHovered', { type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC' })
-    </onMouseOver>
-
-    <onLoseFocus>
-        local self = --[[---@type Widget]]...
-        local wl = require 'widgetlib'
-
-        self.setVariable('isOpen', wl.tstatic(false))
-    </onLoseFocus>
-</bl:widget>
+    <!--
+    Click (toggle isOpen + focus), hover and losing focus (close) are now assigned from script onto
+    this fragment's own interaction, not declared inline here - see widget_lib.ts for the pattern
+    (Interaction.onClick/onMouseEnter/onMouseLeave/onLoseFocus, plus `focusable` below).
+    -->
+    <interaction id="choice_dropdown">
+        <width>initialWidth</width>
+        <height>initialHeight</height>
+        <active>active</active>
+        <focusable>true</focusable>
+    </interaction>
+</bl:fragment>

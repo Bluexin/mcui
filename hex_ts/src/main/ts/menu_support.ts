@@ -1,73 +1,73 @@
-import type {Widget} from "@mcui/types/generated/legacy/Widget";
-import {type ButtonArgs, loadButton, typedStaticValue} from "./widget_lib";
+import type {FragmentReference} from "@mcui/types/generated/FragmentReference";
+import type {Group} from "@mcui/types/generated/Group";
+import {attachFragment, type ButtonArgs, loadButton, typedStaticValue} from "./widget_lib";
 
-const menu_frag = theme.readWidget("mcui.hex-ts:menu_parent");
-const page_frag = theme.readWidget("mcui.hex-ts:menu_page");
+export interface Menu {
+    ref: FragmentReference;
 
-export interface Menu extends Widget {
-    extra: {
-        open: (this: void, pageKey: string) => boolean;
-    }
+    open(pageKey: string): boolean;
 }
 
 /**
- * Adds a paged menu to the given widget
+ * Adds a paged menu to the given parent group
  */
-export function addMenu(parent: Widget | string): Menu {
-    const r = theme.loadWidget(parent, menu_frag) as Menu || error(`Unable to load menu`);
+export function addMenu(parent: Group): Menu {
+    const ref = attachFragment(parent, "mcui.hex2:menu_parent")
 
-    r.extra.open = (pageKey) => {
-        const trimmedPageKey = pageKey.replaceAll('"', '');
-        r.allChildren.forEach(childElement => {
-            if (childElement.name === 'menu_page') {
-                const child = childElement as Widget;
-                const childKey = child.getVariable('pageKey').expression.replaceAll('"', '');
-                child.setVariable('isOpen', typedStaticValue(childKey === trimmedPageKey));
-            }
-        })
-
-        return true;
+    const menu: Menu = {
+        ref,
+        open: (pageKey) => {
+            const trimmedPageKey = pageKey.replaceAll('"', '');
+            ref.group.children.forEach(childElement => {
+                // Every child here was attached via addMenuPage/attachFragment, so this is always a
+                // FragmentReference wrapping a "menu_page" fragment.
+                const child = childElement as unknown as FragmentReference;
+                if (child.group.renderState.name === 'menu_page') {
+                    const childKey = (child.getVariable('pageKey')?.expression ?? '').replaceAll('"', '');
+                    child.setVariable('isOpen', typedStaticValue(childKey === trimmedPageKey));
+                }
+            })
+            return true;
+        }
     }
 
-    return r
+    return menu
 }
 
-export interface MenuPage extends Widget {
-    extra: {
-        close: (this: void) => boolean;
-    }
+export interface MenuPage {
+    ref: FragmentReference;
+    /** The page's recentred content area (see menu_page.xml's "content" sub-group) - attach into this, not `ref.group`, or children won't get the screen-centering offset. */
+    content: Group;
+
+    close(): boolean;
 }
 
 /**
  * Adds a page to the menu
  */
-export function addMenuPage(menuRoot: Widget | string, key: string, parentKey?: string): MenuPage {
-    const r = theme.loadWidget(menuRoot, page_frag, {
+export function addMenuPage(menu: Menu, key: string, parentKey?: string): MenuPage {
+    const ref = attachFragment(menu.ref.group, "mcui.hex2:menu_page", {
         pageKey: typedStaticValue(key, "STRING"),
         parentPageKey: typedStaticValue(parentKey || '', "STRING"),
-    }) as MenuPage || error(`Unable to load page ${key}`);
-    r.extra.close = () => {
-        (r.parentElement as Widget).extra.open?.(r.getVariable('parentPageKey').expression)
-        return true;
+    })
+    return {
+        ref,
+        content: ref.group.findById('content') as unknown as Group,
+        close: () => menu.open(parentKey ?? '')
     }
-    return r;
 }
 
 /**
  * Adds a button to navigate to the parent page
  */
-export function addBackButton(page: MenuPage, args?: ButtonArgs): void {
-    const content = page.getChildByName('content') as Widget || page; // in case we want to give the content itself
+export function addBackButton(page: MenuPage, args?: Partial<ButtonArgs>): void {
     loadButton(
-        content,
+        page.content,
         {
             yPos: -10,
             width: 160,
             label: typedStaticValue('format("mcui.screen.back")', 'STRING', true),
-            onClick: function (this: Widget) {
-                this.setVariable('isHovered', typedStaticValue(false, "BOOLEAN"));
-                return page.extra.close();
-            },
+            onClick: () => page.close(),
             ...(args ?? {})
         }
     );
@@ -77,8 +77,8 @@ export function addBackButton(page: MenuPage, args?: ButtonArgs): void {
  * Adds a button to navigate to another page
  */
 export function addButtonToPage(
-    menuRoot: Menu,
-    onPageContent: Widget,
+    menu: Menu,
+    onPageContent: Group,
     toPage: string,
     label?: ((id: string) => string) | null,
     args?: Partial<ButtonArgs>
@@ -86,17 +86,16 @@ export function addButtonToPage(
     loadButton(
         onPageContent,
         {
-            key: toPage,
+            // nowrap: `label`, when given, returns a JEL expression (e.g. `format("...")`) to
+            // evaluate, not a literal string to quote - same as addBackButton's label below.
             label: typedStaticValue(
-                (label ? label(toPage) : `"${toPage}"`),
+                (label ? label(toPage) : toPage),
                 "STRING",
-                true
+                label != null
             ),
             xPos: -80,
             width: 160,
-            onClick: function () {
-                return menuRoot.extra.open(toPage);
-            },
+            onClick: () => menu.open(toPage),
             ...(args ?? {})
         }
     );

@@ -46,7 +46,6 @@ class LuaJManagerSecurityTest : AutoCloseKoinTest() {
             hud = null,
             settings = null,
             fragments = emptyMap(),
-            widgets = emptyMap(),
             scripts = emptyMap()
         )
     }

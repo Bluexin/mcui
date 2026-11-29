@@ -23,4 +23,11 @@
             <text>"Fragment Label"</text>
         </glString>
     </children>
+
+    <interaction id="test_fragment_all_id">
+        <width cache="STATIC">13</width>
+        <height cache="STATIC">15</height>
+        <active>maybeh</active>
+        <focusable>true</focusable>
+    </interaction>
 </bl:fragment>

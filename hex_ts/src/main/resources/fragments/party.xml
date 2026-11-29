@@ -3,7 +3,7 @@
         <repetitionGroup name="member">
             <x cache="STATIC">2</x>
             <y cache="STATIC">35</y>
-            <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
             <amount>party.size</amount>
             <children>
                 <elementGroup name="bg">
@@ -49,7 +49,7 @@
                         <!-->bar frame</!-->
                         <glRectangle>
                             <rgba cache="STATIC">0x424242FF</rgba>
-                            <texture>mcui:themes/hex-ts/textures/hexbars.png</texture>
+                            <texture>mcui:themes/hex2/textures/hexbars.png</texture>
                             <x cache="STATIC">42</x>
                             <y cache="NONE">15 * i</y>
                             <w cache="STATIC">100</w>
@@ -63,8 +63,8 @@
                     </children>
                 </elementGroup>
                 <glRectangle name="health bar">
-                    <texture>mcui:themes/hex-ts/textures/hexbars.png</texture>
-                    <rgba>partyMember(i).healthStep.rgba</rgba>
+                    <texture>mcui:themes/hex2/textures/hexbars.png</texture>
+                    <rgba cache="NONE">partyMember(i).healthStep.rgba</rgba>
                     <x cache="STATIC">42</x>
                     <y cache="NONE">15 * i</y>
                     <w cache="NONE">1.796875 + 96.154 * partyMember(i).healthPercent</w>

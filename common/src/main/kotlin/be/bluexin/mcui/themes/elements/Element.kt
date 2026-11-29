@@ -6,14 +6,51 @@ import be.bluexin.luajksp.annotations.LuajExpose
 import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
 import be.bluexin.mcui.themes.miniscript.CBoolean
 import be.bluexin.mcui.themes.miniscript.CDouble
+import org.luaj.vm2.LuaTable
 
 @LuajExpose
 interface Element : LKExposed {
     val transform: Transform
-    val interaction: Interaction?
+
+    /**
+     * Null when this element isn't interactive, which is what lets visitors skip it entirely. Scripts
+     * attach one through [addInteraction] ; there is deliberately no way to detach it once set, so the
+     * screen's hovered/focused references can never point at an interaction that was removed.
+     */
+    @set:LuajExclude
+    var interaction: Interaction?
+
+    /**
+     * Table to store arbitrary Lua data.
+     */
+    @LuajExpose
+    var extra: LuaTable
+
+    /**
+     * Makes this element interactive, for scripts to add interaction to an element the theme didn't
+     * declare one on. Returns the existing [Interaction] untouched (ignoring the arguments) if there
+     * already is one, otherwise attaches and returns a fresh one with no-op handlers, active and
+     * focusable, for the script to assign handlers onto.
+     */
+    @LuajExpose
+    fun addInteraction(width: CDouble, height: CDouble): Interaction = interaction ?: Interaction(
+        id = null,
+        width = width,
+        height = height,
+        active = CBoolean.TRUE,
+        focusable = CBoolean.TRUE,
+    ).also { interaction = it }
 
     @LuajExclude
     fun visit(visitor: ElementVisitor, context: ElementVisitor.Context)
+
+    /**
+     * The z this element is ordered by among its siblings (drawing and hit-testing both follow that
+     * order, so the highest ends up on top). Evaluated from the parent's scope ; elements whose
+     * effective z depends on their own variable scope (see [FragmentReference]) override this.
+     */
+    @LuajExclude
+    fun sortZ(context: ElementVisitor.Context): Double = transform.z()
 }
 
 /**

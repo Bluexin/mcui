@@ -1,4 +1,4 @@
-<bl:widget xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/widget-schema-alpha" name="checkbox_button">
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="checkbox_button">
     <expect>
         <variable key="label" type="STRING"/>
         <variable key="currentValue" type="BOOLEAN"/>
@@ -11,9 +11,6 @@
         <variable key="hoverColour" type="INT" cache="STATIC">(int) (0x424242FF &amp; 0xAFAFAFFF)</variable>
         <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
     </expect>
-    <contentWidth>initialWidth</contentWidth>
-    <contentHeight>initialHeight</contentHeight>
-    <active>active</active>
     <x>xPos</x>
     <y>yPos</y>
     <z>isHovered? 10: 0</z>
@@ -22,7 +19,7 @@
             <x>isHovered? -initialWidth * 0.05: 0</x>
             <y>isHovered? -initialHeight * 0.05: 0</y>
             <scale>isHovered? 1.1: 1.0</scale>
-            <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
             <children>
                 <glRectangle> <!-- left part of label -->
                     <rgba>isHovered? hoverColour: colour</rgba>
@@ -70,7 +67,7 @@
 
                 <glRectangle name="checkmark">
                     <enabled>currentValue</enabled>
-                    <texture>mcui:themes/hex-ts/textures/check_mark.png</texture>
+                    <texture>mcui:themes/hex2/textures/check_mark.png</texture>
                     <rgba>hoverColour</rgba>
                     <x>initialWidth - 17</x>
                     <y cache="STATIC">0</y>
@@ -83,7 +80,7 @@
                 </glRectangle>
 
                 <glString name="debug">
-                    <enabled>settings.boolean("mcui:hex-ts", "debug:debug_mode")</enabled>
+                    <enabled>settings.boolean("mcui:hex2", "debug:debug_mode")</enabled>
                     <text>"checkbox_button " + xPos + " " + currentValue</text>
                     <rgba>0x0B8B00</rgba>
                     <x>initialWidth</x>
@@ -98,8 +95,14 @@
         </glString>
     </children>
 
-    <onMouseOver>
-        local button, _, _, entered = ...
-        button.setVariable('isHovered', { type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC' })
-    </onMouseOver>
-</bl:widget>
+    <!--
+    Hover/click are now assigned from script onto this fragment's own interaction, not declared inline
+    here - clicking should flip `currentValue` and toggling `isHovered` drives the hover-state visuals
+    above, both via script (see widget_lib.ts for the equivalent pattern used by label_button).
+    -->
+    <interaction id="checkbox_button">
+        <width>initialWidth</width>
+        <height>initialHeight</height>
+        <active>active</active>
+    </interaction>
+</bl:fragment>

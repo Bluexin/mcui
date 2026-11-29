@@ -1,15 +1,8 @@
-import type {Widget} from "@mcui/types/generated/legacy/Widget";
-import type {CDouble, CInt, CString, CValue, JelType, TypeSpecificCValue} from "@mcui/types/support"
-
-export const getChildWidget = (parent: Widget | null, name: string) => {
-    if (parent) {
-        const child = parent.getChildByName(name)
-        if (child && type(child) === 'Widget') {
-            return child
-        }
-    }
-    return error(`No child widget with name ${name} found in ${parent?.name ?? 'missing parent'}`)
-}
+import type {CDouble, CInt, CString, CValue, JelType, LKResourceLocation, TypeSpecificCValue} from "@mcui/types/support"
+import type {FragmentReference} from "@mcui/types/generated/FragmentReference"
+import type {Group} from "@mcui/types/generated/Group"
+import type {Element} from "@mcui/types/generated/Element"
+import type {Interaction} from "@mcui/types/generated/Interaction"
 
 export type Value = string | number | boolean
 
@@ -59,33 +52,15 @@ export function typedStaticValue<JTYPE extends JelType>(
     }
 }
 
-function typedFrameValue(value: string | number, jtype?: JelType, nowrap?: boolean): CValue & { cache: 'PER_FRAME' } {
+export function typedFrameValue<JTYPE extends JelType>(
+    value: Value,
+    jtype?: JTYPE,
+    nowrap?: boolean
+): CValue & { type: JTYPE, cache: 'PER_FRAME' } {
     return {
         ...typedStaticValue(value, jtype, nowrap),
-        cache: "PER_FRAME"
+        cache: 'PER_FRAME'
     }
-}
-
-const icon_label_button_frag = theme.readWidget("mcui.hex-ts:icon_button_expanding_label")
-
-export function loadExpandingButton(
-    parent: Widget | string,
-    text: string,
-    onClick: Widget['onClick'],
-    x: number,
-    y: number
-): Widget | false {
-    const r = theme.loadWidget(parent, icon_label_button_frag, {
-        text: typedStaticValue(text, 'STRING'),
-        xPos: typedStaticValue(x),
-        yPos: typedStaticValue(y)
-    })
-    if (!r) {
-        print(`Could not load button ${text}`);
-    } else {
-        r.onClick = onClick
-    }
-    return r
 }
 
 export function fromArg(
@@ -108,65 +83,122 @@ export function argToVariable<OUT>(
     return (source !== undefined ? {[key]: fromArg(source, valueType)} : {})
 }
 
-function stringFromExpr<IN>(value: IN | undefined): string {
-    if (value === undefined) {
-        return ''
-    } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-        return value.toString()
-    } else {
-        return (value as TypeSpecificCValue).expression
+/**
+ * `ThemeApi.loadFragment`/`registerScreen` take a real `LKResourceLocation` (a `net.minecraft.resources.ResourceLocation`
+ * under the hood), not a bare string - this builds one from a `"namespace:path"` string.
+ */
+export function resourceLocation(id: string): LKResourceLocation {
+    const sep = id.indexOf(':')
+    const namespace = sep >= 0 ? id.substring(0, sep) : 'minecraft'
+    const path = sep >= 0 ? id.substring(sep + 1) : id
+    return {namespace, path, string: id}
+}
+
+/**
+ * Loads [fragmentId] with [variables] and attaches the result to [parent] - the replacement for the
+ * old "load a standalone widget by id" helper, now that there's no separate Widget concept : every
+ * reusable sub-tree is a [be.bluexin.mcui.themes.elements.Fragment], loaded via `theme.loadFragment`
+ * and spliced in manually via `Group.addChild` (it's no longer attached automatically).
+ */
+export function attachFragment(parent: Group, fragmentId: string, variables: Record<string, CValue> = {}): FragmentReference {
+    const loaded = theme.loadFragment(resourceLocation(fragmentId), variables) as unknown as FragmentReference | undefined
+    if (!loaded) {
+        return error(`Unable to load fragment ${fragmentId}`)
     }
+    parent.addChild(loaded)
+    return loaded
+}
+
+/** Returns the group's interaction, failing loudly if it has none. */
+export function requireInteraction(group: Element | null): Interaction {
+    const interaction = group?.interaction
+    if (!interaction) return error(`Element has no interaction`)
+    return interaction
+}
+
+/** Finds a child by id, failing loudly if missing. */
+export function requireById(group: Group, id: string): Element {
+    const found = group.findById(id)
+    if (!found) return error(`No element with id ${id}`)
+    return found
+}
+
+/**
+ * Wires the hover-state visuals every button fragment (label_button, icon_button_expanding_label, ...)
+ * drives off its own `isHovered` <expect>ed variable - replacement for their old inline `<onMouseOver>`
+ * blocks, which assigned that same variable imperatively.
+ */
+export function bindHover(fragment: FragmentReference): void {
+    bindNamedHover(fragment, undefined, 'isHovered')
+}
+
+/**
+ * Same as [bindHover], but for a fragment with several interactive parts : binds hover on the child
+ * element [id] (found via `findById`) to the fragment's [variable]. Without an [id], the fragment's
+ * own group interaction is used.
+ */
+export function bindNamedHover(fragment: FragmentReference, id: string | undefined, variable: string): void {
+    const interaction = requireInteraction(id === undefined ? fragment.group : requireById(fragment.group, id))
+    interaction.onMouseEnter = () => fragment.setVariable(variable, typedStaticValue(true))
+    interaction.onMouseLeave = () => fragment.setVariable(variable, typedStaticValue(false))
 }
 
 /** Arguments for button configuration */
 export interface ButtonArgs {
-    key?: string;
     xPos?: CDouble;
     yPos?: CDouble;
     width?: CInt;
     label?: CString;
-    onClick?: Widget['onClick'];
-    tooltip?: string;
+    onClick?: Interaction['onClick'];
     variables?: Record<string, CValue>;
 }
 
-export function loadButton(parent: Widget | string, args: ButtonArgs): Widget | false {
-    const label_button_frag = theme.readWidget("mcui.hex-ts:label_button");
-
+export function loadButton(parent: Group, args: ButtonArgs): FragmentReference {
     const variables: Record<string, CValue> = {
-        ...argToVariable(args.label, 'label', 'STRING'),
-        ...argToVariable(args.xPos, 'xPos', 'STRING'),
-        ...argToVariable(args.yPos, 'yPos', 'STRING'),
-        ...argToVariable(args.width, 'initialWidth', 'STRING'),
+        ...argToVariable(args.label, 'text', 'STRING'),
+        ...argToVariable(args.xPos, 'xPos', 'DOUBLE'),
+        ...argToVariable(args.yPos, 'yPos', 'DOUBLE'),
+        ...argToVariable(args.width, 'initialWidth', 'INT'),
         ...args.variables
     };
 
-    const r = theme.loadWidget(parent, label_button_frag, variables);
-    if (!r) {
-        print(`Could not load button ${stringFromExpr(args.label)}`);
-    } else {
-        const w = r as Widget;
-        if (args.tooltip) {
-            w.tooltip = typedStaticValue(args.tooltip, 'STRING');
-        }
-        if (args.onClick) {
-            w.onClick = args.onClick;
-        }
-        if (args.key) {
-            w.name = args.key;
-        }
+    const button = attachFragment(parent, "mcui.hex2:label_button", variables)
+    bindHover(button)
+    if (args.onClick) {
+        requireInteraction(button.group).onClick = args.onClick
     }
-    return r
+    return button
 }
 
-const cancel_apply_button_frag = theme.readWidget("mcui.hex-ts:cancel_apply_buttons")
+export function loadExpandingButton(
+    parent: Group,
+    text: string,
+    onClick: Interaction['onClick'],
+    x: number,
+    y: number
+): FragmentReference {
+    const button = attachFragment(parent, "mcui.hex2:icon_button_expanding_label", {
+        text: typedStaticValue(text, 'STRING'),
+        xPos: typedStaticValue(x),
+        yPos: typedStaticValue(y)
+    })
+    bindHover(button)
+    requireInteraction(button.group).onClick = onClick
+    return button
+}
 
-export function loadCancelApplyButtons(parent: Widget | string): Widget | false {
-    const r = theme.loadWidget(parent, cancel_apply_button_frag, {
+export interface CancelApplyArgs {
+    onCancel: Interaction['onClick'];
+    onApply: Interaction['onClick'];
+}
+
+export function loadCancelApplyButtons(parent: Group, args: CancelApplyArgs): FragmentReference {
+    const buttons = attachFragment(parent, "mcui.hex2:cancel_apply_buttons", {
         yPos: typedStaticValue(-10)
     })
-    if (!r) {
-        print(`Could not load cancel/apply buttons for ${(parent as Widget).hierarchyName ?? parent}`);
-    }
-    return r
+    bindNamedHover(buttons, 'cancel', 'isCancelHovered')
+    bindNamedHover(buttons, 'apply', 'isApplyHovered')
+    requireInteraction(requireById(buttons.group, 'cancel')).onClick = args.onCancel
+    requireInteraction(requireById(buttons.group, 'apply')).onClick = args.onApply
+    return buttons
 }

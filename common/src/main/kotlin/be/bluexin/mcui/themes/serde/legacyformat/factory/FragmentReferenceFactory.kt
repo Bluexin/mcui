@@ -4,6 +4,7 @@ import be.bluexin.mcui.themes.elements.FragmentReference
 import be.bluexin.mcui.themes.elements.resolveVariables
 import be.bluexin.mcui.themes.miniscript.CValue
 import be.bluexin.mcui.themes.miniscript.LibHelper
+import be.bluexin.mcui.themes.miniscript.serialization.compileVariable
 import be.bluexin.mcui.themes.serde.Factory
 import be.bluexin.mcui.themes.serde.Factory.Context.Companion.tryRun
 import be.bluexin.mcui.themes.serde.legacyformat.xml.FragmentReferenceXml
@@ -30,7 +31,7 @@ internal class FragmentReferenceFactory(
         val variables = mutableMapOf<String, CValue<*>>()
 
         input.variables?.values?.forEach { (varName, it) ->
-            if (it.hasExpression()) variables[varName] = it.type.expressionAdapter.compile(it)
+            if (it.hasExpression()) variables[varName] = it.type.compileVariable(it)
         }
 
         runCatching { fragment.resolveVariables(variables, libHelper) }
@@ -38,6 +39,8 @@ internal class FragmentReferenceFactory(
 
         val interaction = createInteraction(input.interaction, context)
 
-        FragmentReference(renderState, transform, fragment.group, variables, interaction)
+        FragmentReference(
+            renderState, transform, fragment.group, variables, interaction,
+            fragment.expect.mapValues { (_, it) -> it.type })
     }
 }

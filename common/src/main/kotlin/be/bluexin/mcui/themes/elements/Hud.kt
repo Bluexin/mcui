@@ -4,6 +4,7 @@ import be.bluexin.luajksp.annotations.LuajExclude
 import be.bluexin.luajksp.annotations.LuajExpose
 import be.bluexin.mcui.themes.elements.access.HudAccess
 import be.bluexin.mcui.themes.elements.visitor.ElementVisitor
+import org.luaj.vm2.LuaTable
 import org.luaj.vm2.LuaValue
 
 /**
@@ -23,7 +24,9 @@ data class Hud(
 ) : Element {
 
     override val transform: Transform = Transform.ZERO
-    override val interaction: Interaction? = null
+
+    @set:LuajExclude
+    override var interaction: Interaction? = null
 
     @LuajExclude
     override fun visit(visitor: ElementVisitor, context: ElementVisitor.Context) {
@@ -51,4 +54,6 @@ data class Hud(
      */
     @LuajExpose
     fun findById(id: String): Element? = indexById()[id]
+
+    override var extra: LuaTable = LuaTable()
 }

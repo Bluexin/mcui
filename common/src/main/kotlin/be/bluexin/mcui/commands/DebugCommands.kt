@@ -2,6 +2,7 @@ package be.bluexin.mcui.commands
 
 import be.bluexin.mcui.Constants
 import be.bluexin.mcui.themes.meta.ThemeManager
+import be.bluexin.mcui.themes.scripting.LuaSourceMaps
 import be.bluexin.mcui.util.Client
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
@@ -34,7 +35,8 @@ sealed class DebugCommands(usage: String) : McuiCommand(usage) {
 
             1
         } catch (e: Throwable) {
-            commandContext.source.sendFailure(Component.literal("Something went wrong : ${e.message}. See console for more info."))
+            val message = LuaSourceMaps.translate(e.message ?: e.toString())
+            commandContext.source.sendFailure(Component.literal("Something went wrong : $message. See console for more info."))
             Constants.LOG.error("Couldn't reload scripts", e)
 
             0
@@ -57,7 +59,7 @@ sealed class DebugCommands(usage: String) : McuiCommand(usage) {
         override fun register(): CommandRegistrar = literal(literal).then(
             argument("screen", id())
                 .suggests { _, builder ->
-                    SharedSuggestionProvider.suggestResource(themeManager.allScreenIds, builder)
+                    SharedSuggestionProvider.suggestResource(themeManager.debugScreenIds, builder)
                 }
                 .executes { context ->
                     val screenId = ResourceLocationArgument.getId(context, "screen")

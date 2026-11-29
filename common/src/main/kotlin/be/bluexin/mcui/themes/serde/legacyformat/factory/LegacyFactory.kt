@@ -54,38 +54,55 @@ internal sealed class LegacyFactory<IN : ElementXml, out OUT : Any>(
         )
     }
 
-    private fun <T> KProperty0<ExpressionIntermediate?>.compile(
+    /**
+     * Compiles this expression, reporting failures through [context] (which knows where we are in the theme).
+     */
+    private fun <C : CValue<*>> KProperty0<ExpressionIntermediate?>.compile(
         context: Context,
-        compile: (ExpressionIntermediate) -> Result<T>
-    ): T? = this()?.let { value ->
+        adapter: BasicExpressionAdapter<C, *>,
+    ): C? = this()?.let { value ->
         context.nested(this.name)
-        val r = value.let(compile)
-        if (r.isFailure) {
-            context.error("Failed to compile ${value.expression} : ${r.exceptionOrNull()?.message}")
-        }
+        val r = adapter.tryCompile(value)
+        r.exceptionOrNull()?.let { context.error(it.compilationMessage(value)) }
         context.pop()
-        return r.getOrNull()
+        r.getOrNull()
     }
 
+    /**
+     * Compiles this as a string expression. If it doesn't compile, the raw value is used as a static string instead
+     * (without reporting anything), as it was most likely never meant to be an expression.
+     */
+    private fun KProperty0<ExpressionIntermediate?>.compileStringOrStatic(
+        context: Context,
+        transform: (String) -> String = { it },
+    ): CString? = this()?.let { value ->
+        StringExpressionAdapter.tryCompile(value).getOrElse {
+            context.debug("${this.name} : '${value.expression}' is not an expression, using it as a static value")
+            CString { transform(value.expression) }
+        }
+    }
+
+    private fun Throwable.compilationMessage(value: ExpressionIntermediate) =
+        message?.substringAfterLast("–––COMPILATION ERROR :\n", "")?.takeIf(String::isNotBlank)
+            ?: "Failed to compile ${value.expression} : ${message ?: "unknown error"}"
+
     protected fun KProperty0<ExpressionIntermediate?>.compileInt(context: Context): CInt? =
-        compile(context, IntExpressionAdapter::tryCompile)
+        compile(context, IntExpressionAdapter)
 
     protected fun KProperty0<ExpressionIntermediate?>.compileDouble(context: Context): CDouble? =
-        compile(context, DoubleExpressionAdapter::tryCompile)
+        compile(context, DoubleExpressionAdapter)
 
     protected fun KProperty0<ExpressionIntermediate?>.compileString(context: Context): CString? =
-        compile(context, StringExpressionAdapter::tryCompile)
+        compile(context, StringExpressionAdapter)
 
     protected fun KProperty0<ExpressionIntermediate?>.compileBoolean(context: Context): CBoolean? =
-        compile(context, BooleanExpressionAdapter::tryCompile)
+        compile(context, BooleanExpressionAdapter)
 
     protected fun KProperty0<ExpressionIntermediate?>.compileUnit(context: Context): CUnit? =
-        compile(context, UnitExpressionAdapter::tryCompile)
+        compile(context, UnitExpressionAdapter)
 
     protected fun KProperty0<ExpressionIntermediate?>.compileTextureCompat(context: Context): CResourceLocation? =
-        compile(context) { expr ->
-            StringExpressionAdapter.tryCompile(expr).recover { CString { expr.expression.lowercase() } }
-        }?.let(::CResourceLocation)
+        compileStringOrStatic(context, String::lowercase)?.let(::CResourceLocation)
 
     protected fun createChildren(
         children: ChildrenXml?,

@@ -6,7 +6,7 @@ import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.elements.Group
 import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
 import be.bluexin.mcui.themes.meta.ThemeDefinition
-import be.bluexin.mcui.themes.miniscript.CValue
+import be.bluexin.mcui.themes.miniscript.DeferredCValue
 import be.bluexin.mcui.themes.miniscript.LKResourceLocation
 import be.bluexin.mcui.util.Client
 import net.minecraft.resources.ResourceLocation
@@ -34,15 +34,6 @@ class ThemeApi(
     }
 
     /**
-     * Loads a single `<widget>` root by id (looked up in this theme's `widgets/` folder), as a fresh,
-     * independent tree - for a script to attach into a live [Group] via [Group.addChild].
-     */
-    @LuajExpose
-    fun loadWidget(widgetId: LKResourceLocation): Group? =
-        themeLoaderRegistry.resolve(theme.metadata)
-            ?.buildWidgetRoot(Client.resourceManager, theme, widgetId)
-
-    /**
      * Loads a single [Fragment][be.bluexin.mcui.themes.elements.Fragment] by id (looked up in this
      * theme's `fragments/` folder), as a fresh, independent tree - for a script to attach into a live
      * [Group] via [Group.addChild]. Safe to call multiple times for the same [fragmentId] to build
@@ -55,9 +46,13 @@ class ThemeApi(
      * defaults ; it's an error if any remain unresolved.
      */
     @LuajExpose
-    fun loadFragment(fragmentId: LKResourceLocation, variables: Map<String, CValue<*>>?): Element? =
+    fun loadFragment(fragmentId: LKResourceLocation, variables: Map<String, DeferredCValue>?): Element? =
         themeLoaderRegistry.resolve(theme.metadata)
-            ?.buildFragmentRoot(Client.resourceManager, theme, fragmentId, variables.orEmpty())
+            ?.buildFragmentRoot(
+                Client.resourceManager,
+                theme,
+                fragmentId,
+                variables.orEmpty().mapValues { it.value.intermediate })
 
     /**
      * The screens this theme's script registered, for [be.bluexin.mcui.themes.meta.ThemeAnalyzer] to

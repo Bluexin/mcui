@@ -4,6 +4,7 @@ import be.bluexin.mcui.themes.serde.legacyformat.xml.ElementXml.Companion.DEFAUL
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import nl.adaptivity.xmlutil.ExperimentalXmlUtilApi
+import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlNamespaceDeclSpec
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
 
@@ -63,4 +64,7 @@ internal data class FragmentXml(
     val texture: AnonymousExpressionIntermediate? = null,
 
     val expect: ExpectXml? = null,
+
+    @XmlElement
+    val interaction: InteractionXml? = null,
 ) : ElementXml, ElementXml.WithRenderState, ElementXml.WithTransform

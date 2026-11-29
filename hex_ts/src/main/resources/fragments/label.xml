@@ -6,7 +6,7 @@
     <children>
         <elementGroup name="centered">
             <enabled>centered</enabled>
-            <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
             <children>
                 <glRectangle> <!-- left part of label -->
                     <rgba cache="STATIC">0x424242FF</rgba>
@@ -42,7 +42,7 @@
                 </glRectangle>
                 <glString name="label">
                     <x>-strWidth(text) / 2.0 + 2</x>
-                    <y cache="STATIC">9.5</y>
+                    <y cache="STATIC">9</y>
                     <text>text</text>
                 </glString>
             </children>
@@ -50,7 +50,7 @@
 
         <elementGroup name="uncentered">
             <enabled>!centered</enabled>
-            <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
             <children>
                 <glRectangle> <!-- left part of label -->
                     <rgba cache="STATIC">0x424242FF</rgba>
@@ -84,8 +84,8 @@
                     <h cache="STATIC">16</h>
                 </glRectangle>
                 <glString name="label">
-                    <x cache="STATIC">8.7</x>
-                    <y cache="STATIC">9.5</y>
+                    <x cache="STATIC">8</x>
+                    <y cache="STATIC">9</y>
                     <text>text</text>
                 </glString>
             </children>

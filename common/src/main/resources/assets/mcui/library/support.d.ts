@@ -35,6 +35,12 @@ export interface CValue<T = unknown> extends TypeSpecificCValue {
     // readonly value: T; // TODO
 }
 
+/**
+ * A variable expression compiled only once its receiving fragment is known, so it may reference that
+ * fragment's own `<expect>`ed variables. Same shape as a [CValue].
+ */
+export type DeferredCValue = CValue;
+
 /** Represents a MiniScript value computing to int type */
 export type CInt = (CValue<number> & { type: "INT" }) | string | number;
 
@@ -85,6 +91,7 @@ declare global {
      * @param v
      */
     export function type(
+        this: void,
         v: any
     ): 'nil' | 'number' | 'string' | 'boolean' | 'table' | 'function' | 'thread' | 'userdata' | string;
 }

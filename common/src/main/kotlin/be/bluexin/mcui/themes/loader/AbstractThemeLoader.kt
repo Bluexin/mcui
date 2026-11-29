@@ -7,7 +7,7 @@ import be.bluexin.mcui.themes.elements.Group
 import be.bluexin.mcui.themes.elements.Hud
 import be.bluexin.mcui.themes.meta.ThemeDefinition
 import be.bluexin.mcui.themes.meta.ThemeMetadata
-import be.bluexin.mcui.themes.miniscript.CValue
+import be.bluexin.mcui.themes.serde.legacyformat.xml.NamedExpressionIntermediate
 import be.bluexin.mcui.util.*
 import com.helger.commons.io.IHasInputStream
 import com.helger.css.ECSSVersion
@@ -81,30 +81,22 @@ abstract class AbstractThemeLoader internal constructor() {
     ): Hud?
 
     /**
-     * Eagerly loads a single interactive screen's root `<widget>` (unlike [load]'s HUD, this is a
-     * narrower, on-demand operation - e.g. opening one screen via `/mcui debug open` - so it doesn't
-     * clear [Reporter] wholesale ; errors are still reported and logged). Returns null when [widgetId]
-     * isn't registered for [theme] or couldn't be loaded.
-     */
-    abstract fun buildWidgetRoot(
-        resourceManager: ResourceManager,
-        theme: ThemeDefinition,
-        widgetId: ResourceLocation,
-    ): Group?
-
-    /**
      * Eagerly loads a single [Fragment][be.bluexin.mcui.themes.elements.Fragment] by id, resolving
      * [variables] against its `<expect>` declarations (missing ones fall back to the fragment's own
      * defaults ; it's an error if any remain unresolved), and wraps it in a fresh [FragmentReference]
      * - for a script to attach into a live tree via [Group.addChild]. Each call builds an independent
      * tree (safe to call the same [fragmentId] multiple times for separate instances of a reusable
      * component). Returns null when [fragmentId] isn't registered for [theme] or couldn't be loaded.
+     *
+     * An interactive screen's root is *not* built through this - it has nothing to declare (no
+     * visuals, no interaction of its own), so [be.bluexin.mcui.themes.meta.ThemeManager.getThemeScreen]
+     * just constructs a bare empty [Group] directly instead of looking up a file for it.
      */
     abstract fun buildFragmentRoot(
         resourceManager: ResourceManager,
         theme: ThemeDefinition,
         fragmentId: ResourceLocation,
-        variables: Map<String, CValue<*>>,
+        variables: Map<String, NamedExpressionIntermediate>,
     ): FragmentReference?
 
     private fun loadCss(location: ResourceLocation) {

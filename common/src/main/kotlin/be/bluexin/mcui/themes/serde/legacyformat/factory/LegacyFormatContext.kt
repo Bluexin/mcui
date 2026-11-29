@@ -1,5 +1,6 @@
 package be.bluexin.mcui.themes.serde.legacyformat.factory
 
+import be.bluexin.mcui.Constants
 import be.bluexin.mcui.themes.elements.Fragment
 import be.bluexin.mcui.themes.loader.AbstractThemeLoader
 import be.bluexin.mcui.themes.serde.Factory
@@ -14,6 +15,7 @@ import net.minecraft.resources.ResourceLocation
  * lazily resolves fragments (by their theme fragment id) through [fragmentFactory], caching results.
  */
 internal class LegacyFormatContext(
+    private val source: String,
     private val fragmentFactory: FragmentFactory,
     private val fragmentLoader: (ResourceLocation) -> FragmentXml?,
 ) : Factory.Context {
@@ -31,10 +33,21 @@ internal class LegacyFormatContext(
     }
 
     override fun error(message: String) {
-        AbstractThemeLoader.Reporter += "${path.joinToString(" > ")} : $message"
+        AbstractThemeLoader.Reporter += "[$source] ${path.joinToString(" > ")} : $message"
+    }
+
+    override fun debug(message: String) {
+        Constants.LOG.debug("[{}] {} : {}", source, path.joinToString(" > "), message)
     }
 
     override fun loadFragment(id: ResourceLocation): Fragment? = fragments.getOrPut(id) {
         fragmentLoader(id)
-    }?.let { fragmentFactory.create(it, this).getOrNull() }
+    }?.let {
+        nested("fragment file $id")
+        try {
+            fragmentFactory.create(it, this).getOrNull()
+        } finally {
+            pop()
+        }
+    }
 }

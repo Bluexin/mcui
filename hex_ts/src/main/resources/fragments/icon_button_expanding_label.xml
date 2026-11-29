@@ -1,4 +1,4 @@
-<bl:widget xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/widget-schema-alpha" name="icon_button_expanding_label">
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="icon_button_expanding_label">
     <expect>
         <variable key="text" type="STRING"/>
         <variable key="initialWidth" type="INT" cache="STATIC">21</variable>
@@ -10,16 +10,13 @@
         <variable key="hoverColour" type="INT" cache="STATIC">(int) (0x424242FF &amp; 0xAFAFAFFF)</variable>
         <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
     </expect>
-    <contentWidth>isHovered? (19 + strWidth(text) + 12): initialWidth</contentWidth>
-    <contentHeight>initialHeight</contentHeight>
-    <active>active</active>
     <x>(isHovered? -initialWidth * 0.05: 0) + xPos</x>
     <y>(isHovered? -initialHeight * 0.05: 0) + yPos</y>
     <z>isHovered? 10: 0</z>
     <scale>isHovered? 1.1: 1.0</scale>
     <children>
         <glRectangle name="icon">
-            <texture>mcui:themes/hex-ts/textures/hexv.png</texture>
+            <texture>mcui:themes/hex2/textures/hexv.png</texture>
             <rgba>isHovered? hoverColour: colour</rgba>
             <srcH cache="STATIC">256.0</srcH>
             <srcW cache="STATIC">224.0</srcW>
@@ -29,7 +26,7 @@
         </glRectangle>
 
         <elementGroup name="label">
-            <texture>mcui:themes/hex-ts/textures/hex_labels.png</texture>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
             <enabled cache="PER_FRAME">isHovered</enabled>
             <x>initialWidth</x>
             <y>initialHeight / 2 - 6</y>
@@ -64,8 +61,16 @@
         </elementGroup>
     </children>
 
-    <onMouseOver>
-        local button, _, _, entered = ...
-        button.setVariable('isHovered', {type = 'BOOLEAN', expression = tostring(entered), cache = 'STATIC'})
-    </onMouseOver>
-</bl:widget>
+    <!--
+    Hover/click are now assigned from script onto this fragment's own interaction (see widget_lib.ts's
+    loadExpandingButton), not declared inline here - isHovered stays an <expect>ed variable for the
+    hover-state visuals above, toggled via Interaction.onMouseEnter/onMouseLeave. Width here uses the
+    base (non-expanded) size, since the hover-expanded size depends on the current text's rendered
+    width, which isn't known until render time.
+    -->
+    <interaction id="icon_button_expanding_label">
+        <width>initialWidth</width>
+        <height>initialHeight</height>
+        <active>active</active>
+    </interaction>
+</bl:fragment>

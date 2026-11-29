@@ -119,7 +119,7 @@ class LuaJManager(
                     logger.debug { "Read $rl : $result" }
                 } else {
                     // TODO : add to error reporting
-                    logger.warn { "Read $rl : $result" }
+                    logger.warn { "Read $rl : ${LuaSourceMaps.translate(result.toString())}" }
                 }
 
                 // TODO: currently this doesn't throw, but returns a Lua Vararg with (false, <errorMessage>) in case of failure
