@@ -1,11 +1,14 @@
 import type {BooleanSetting} from "@mcui/types/generated/BooleanSetting";
 import type {ChoiceSetting} from "@mcui/types/generated/ChoiceSetting";
 import type {Element} from "@mcui/types/generated/Element";
+import type {DoubleSetting} from "@mcui/types/generated/DoubleSetting";
 import type {Group} from "@mcui/types/generated/Group";
+import type {IntSetting} from "@mcui/types/generated/IntSetting";
 import type {Setting} from "@mcui/types/generated/Setting";
 import type {CValue, LKResourceLocation} from "@mcui/types/support";
 import {createCheckbox} from "./checkbox_support";
 import {createDropdown, type Dropdown} from "./choice_dropdown_support";
+import {createNumberField} from "./number_field_support";
 import {addBackButton, addButtonToPage, addMenu, addMenuPage, type Menu, type MenuPage} from "./menu_support";
 import {
     loadButton,
@@ -141,18 +144,42 @@ function choiceSettingButton(parent: Group, setting: ChoiceSetting, index: numbe
     })
 }
 
+function numberSettingField(
+    parent: Group,
+    setting: IntSetting | DoubleSetting,
+    integer: boolean,
+    index: number
+): void {
+    const screenLocalKey = `mcui.theme.${setting.namespace.string}.setting.${setting.key.string}.name`.replaceAll(':', '/')
+
+    createNumberField(parent, {
+        yPos: index * 20 + 10,
+        width: 160,
+        label: typedFrameValue(`formatOr("${screenLocalKey}", "${setting.key.path}")`, 'STRING', true),
+        tooltip: settingTooltip(setting),
+        getValue: () => setting.getValue(),
+        valueExpression: `settings.${integer ? 'int' : 'double'}("${setting.namespace.string}", "${setting.key.string}")`,
+        integer,
+        min: setting.min ?? undefined,
+        max: setting.max ?? undefined,
+        setValue: (newValue) => setting.setValue(newValue),
+    })
+}
+
 function settingButton(parent: Group, setting: Setting, index: number): void {
     if (type(setting) === 'BooleanSetting') {
-        booleanSettingButton(parent, setting as unknown as BooleanSetting, index)
+        booleanSettingButton(parent, setting as BooleanSetting, index)
     } else if (type(setting) === 'ChoiceSetting') {
-        choiceSettingButton(parent, setting as unknown as ChoiceSetting, index)
+        choiceSettingButton(parent, setting as ChoiceSetting, index)
+    } else if (type(setting) === 'IntSetting') {
+        numberSettingField(parent, setting as IntSetting, true, index)
+    } else if (type(setting) === 'DoubleSetting') {
+        numberSettingField(parent, setting as DoubleSetting, false, index)
     } else {
         const screenLocalKey = `mcui.theme.${setting.namespace.string}.setting.${setting.key.string}.name`.replaceAll(':', '/')
         const settingArgs = `("${setting.namespace.string}", "${setting.key.string}")`
-        let valueString = `"unknown"` // static fallback - every Setting kind we know about is handled below
+        let valueString = `"unknown"` // static fallback - every other Setting kind we know about is handled below
         if (type(setting) === 'StringSetting') valueString = `settings.string${settingArgs}`
-        else if (type(setting) === 'IntSetting') valueString = `settings.int${settingArgs}`
-        else if (type(setting) === 'DoubleSetting') valueString = `settings.double${settingArgs}`
         else if (type(setting) === 'ResourceLocationSetting') valueString = `settings.resourceLocation${settingArgs}`
 
         const fullLabel = `format("mcui.screen.settinglabel", formatOr("${screenLocalKey}", "${setting.key.path}"), ${valueString})`

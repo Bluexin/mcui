@@ -49,4 +49,13 @@ data class Interaction(
     var onKeyPressed: (keyCode: Int, scanCode: Int, modifiers: Int) -> Boolean = { _, _, _ -> false },
     var onKeyReleased: (keyCode: Int, scanCode: Int, modifiers: Int) -> Boolean = { _, _, _ -> false },
     var onCharTyped: (codePoint: Char, modifiers: Int) -> Boolean = { _, _ -> false },
+    /**
+     * Fired while a mouse button that was pressed *on this interaction* is held and the mouse moves -
+     * even once the cursor has left its bounds (the press "captures" the drag), which is what makes
+     * sliders usable. Coordinates are local to this interaction, like [onClick]'s, and may be outside
+     * `[0, width]` / `[0, height]`.
+     */
+    var onDrag: (mouseX: Double, mouseY: Double, button: Int) -> Boolean = { _, _, _ -> false },
+    /** Fired once when a drag started by a press on this interaction ends. */
+    var onRelease: (mouseX: Double, mouseY: Double, button: Int) -> Unit = { _, _, _ -> },
 )

@@ -1,0 +1,105 @@
+<bl:fragment xmlns:bl="https://www.bluexin.be/be/bluexin/mcui/fragment-schema-alpha" name="number_field">
+    <expect>
+        <variable key="label" type="STRING"/>
+        <!-- The setting's current value as text - expected to be a per-frame expression of the setting itself,
+             so it follows external changes (eg the config file being edited). -->
+        <variable key="shownValue" type="STRING"/>
+        <!-- In-progress keyboard entry, with caret. Driven by script, only shown while isEditing. -->
+        <variable key="editText" type="STRING">""</variable>
+        <variable key="valueText" type="STRING">isEditing ? editText : shownValue</variable>
+        <variable key="text" type="STRING">format("mcui.screen.settinglabel", label, valueText)</variable>
+        <!-- Whether the number has both bounds, in which case a slider fill is drawn. -->
+        <variable key="hasSlider" type="BOOLEAN" cache="STATIC">false</variable>
+        <!-- Slider position in [0, 1] - expected to be a per-frame expression of the setting when hasSlider. -->
+        <variable key="fraction" type="DOUBLE">0.0</variable>
+        <variable key="isEditing" type="BOOLEAN">false</variable>
+        <variable key="initialWidth" type="INT" cache="STATIC">80</variable>
+        <variable key="initialHeight" type="INT" cache="STATIC">16</variable>
+        <variable key="xPos" type="DOUBLE">-initialWidth / 2.0</variable>
+        <variable key="yPos" type="DOUBLE" cache="STATIC">0.0</variable>
+        <variable key="active" type="BOOLEAN" cache="STATIC">true</variable>
+        <variable key="colour" type="INT" cache="STATIC">0x424242FF</variable>
+        <variable key="hoverColour" type="INT" cache="STATIC">(int) (0x424242FF &amp; 0xAFAFAFFF)</variable>
+        <variable key="fillColour" type="INT" cache="STATIC">0x8F8F8FFF</variable>
+        <variable key="editColour" type="INT" cache="STATIC">0x6B6B6BFF</variable>
+        <variable key="isHovered" type="BOOLEAN" cache="STATIC">false</variable>
+    </expect>
+    <x>xPos</x>
+    <y>yPos</y>
+    <z>(isHovered || isEditing)? 10: 0</z>
+    <children>
+        <elementGroup name="bg">
+            <x>isHovered? -initialWidth * 0.05: 0</x>
+            <y>isHovered? -initialHeight * 0.05: 0</y>
+            <scale>isHovered? 1.1: 1.0</scale>
+            <texture>mcui:themes/hex2/textures/hex_labels.png</texture>
+            <children>
+                <glRectangle> <!-- left part of label -->
+                    <rgba>isEditing? editColour: (isHovered? hoverColour: colour)</rgba>
+                    <srcX cache="STATIC">0.0</srcX>
+                    <srcY cache="STATIC">0.0</srcY>
+                    <srcW cache="STATIC">24.0</srcW>
+                    <srcH cache="STATIC">64.0</srcH>
+                    <w cache="STATIC">6</w>
+                    <h>initialHeight</h>
+                </glRectangle>
+
+                <glRectangle> <!-- middle part of label -->
+                    <rgba>isEditing? editColour: (isHovered? hoverColour: colour)</rgba>
+                    <x cache="STATIC">6</x>
+                    <srcX cache="STATIC">24.0</srcX>
+                    <srcY cache="STATIC">0.0</srcY>
+                    <srcW cache="STATIC">26.0</srcW>
+                    <srcH cache="STATIC">64.0</srcH>
+                    <w>initialWidth - 12</w>
+                    <h>initialHeight</h>
+                </glRectangle>
+
+                <glRectangle> <!-- right part of label -->
+                    <rgba>isEditing? editColour: (isHovered? hoverColour: colour)</rgba>
+                    <x>initialWidth - 6</x>
+                    <srcX cache="STATIC">50.0</srcX>
+                    <srcY cache="STATIC">0.0</srcY>
+                    <srcW cache="STATIC">24.0</srcW>
+                    <srcH cache="STATIC">64.0</srcH>
+                    <w cache="STATIC">6</w>
+                    <h>initialHeight</h>
+                </glRectangle>
+
+                <glRectangle name="slider"> <!-- slider fill, drawn over the middle part only -->
+                    <enabled>hasSlider &amp;&amp; fraction &gt; 0.0</enabled>
+                    <rgba>fillColour</rgba>
+                    <x cache="STATIC">6</x>
+                    <y>initialHeight * 0.8</y>
+                    <srcX cache="STATIC">24.0</srcX>
+                    <srcY cache="STATIC">0.0</srcY>
+                    <srcW cache="STATIC">26.0</srcW>
+                    <srcH cache="STATIC">64.0</srcH>
+                    <w>(initialWidth - 12) * fraction</w>
+                    <h>initialHeight * 0.15</h>
+                </glRectangle>
+
+                <glString name="debug">
+                    <enabled>settings.boolean("mcui:hex2", "debug:debug_mode")</enabled>
+                    <text>"number_field " + xPos + "," + yPos</text>
+                    <rgba>0x0B8B00</rgba>
+                    <x>initialWidth</x>
+                    <shadow cache="STATIC">false</shadow>
+                </glString>
+            </children>
+        </elementGroup>
+
+        <glString name="label">
+            <x>initialWidth / 2 - strWidth(text) / 2</x>
+            <y cache="STATIC">9.5</y>
+            <text>text</text>
+        </glString>
+    </children>
+
+    <interaction id="number_field">
+        <width>initialWidth</width>
+        <height>initialHeight</height>
+        <active>active</active>
+        <focusable>true</focusable>
+    </interaction>
+</bl:fragment>

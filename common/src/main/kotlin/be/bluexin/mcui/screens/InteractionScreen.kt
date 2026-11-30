@@ -36,6 +36,9 @@ class InteractionScreen(
 
     private val focusChain = FocusChain()
     private var hovered: Interaction? = null
+    private var pressed: Pressed? = null
+
+    private class Pressed(val interaction: Interaction, val originX: Double, val originY: Double, val button: Int)
 
     private val baseContext by lazy {
         ElementVisitor.Context(
@@ -82,7 +85,33 @@ class InteractionScreen(
             onClick(hit.localX, hit.localY, button)
         } ?: false
 
+        // Remember where the pressed interaction's origin is on screen, so drags can keep reporting
+        // local coordinates for it even after the cursor leaves its bounds.
+        pressed = Pressed(hit.interaction, mouseX - hit.localX, mouseY - hit.localY, button)
+
         return handled || super.mouseClicked(mouseX, mouseY, button)
+    }
+
+    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+        val captured = pressed?.takeIf { it.button == button }
+            ?: return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+
+        val handled = captured.interaction.safeInvoke("onDrag") {
+            onDrag(mouseX - captured.originX, mouseY - captured.originY, button)
+        } ?: false
+
+        return handled || super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+    }
+
+    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        val captured = pressed?.takeIf { it.button == button }
+            ?: return super.mouseReleased(mouseX, mouseY, button)
+        pressed = null
+
+        captured.interaction.safeInvoke("onRelease") {
+            onRelease(mouseX - captured.originX, mouseY - captured.originY, button)
+        }
+        return super.mouseReleased(mouseX, mouseY, button)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, delta: Double): Boolean {
