@@ -6,10 +6,8 @@ import be.bluexin.mcui.themes.elements.Element
 import be.bluexin.mcui.themes.loader.ThemeLoaderRegistry
 import be.bluexin.mcui.themes.meta.ThemeDefinition
 import be.bluexin.mcui.themes.miniscript.LibHelper
-import be.bluexin.mcui.themes.scripting.lib.SafeBaseLib
-import be.bluexin.mcui.themes.scripting.lib.SafetyLib
-import be.bluexin.mcui.themes.scripting.lib.SettingsLib
-import be.bluexin.mcui.themes.scripting.lib.ThemeApi
+import be.bluexin.mcui.themes.scripting.lib.*
+import be.bluexin.mcui.themes.scripting.lib.lib.KeysApiLib
 import be.bluexin.mcui.themes.scripting.lib.lib.ThemeApiLib
 import be.bluexin.mcui.util.Client
 import be.bluexin.mcui.util.debug
@@ -74,6 +72,7 @@ class LuaJManager(
             load(JseMathLib())
             load(ThemeApiLib(themeApi))
             load(SettingsLib)
+            load(KeysApiLib(KeysApi))
             load(SafetyLib(theme, this@LuaJManager))
         }
         val setHook = globals.enableDebugSafely()

@@ -12,19 +12,6 @@ import {
     type Value
 } from "./widget_lib";
 
-// GLFW key codes
-const KEY_ESCAPE = 256
-const KEY_ENTER = 257
-const KEY_BACKSPACE = 259
-/** GLFW modifier bit for Ctrl. */
-const MOD_CONTROL = 2
-const KEY_DELETE = 261
-const KEY_RIGHT = 262
-const KEY_LEFT = 263
-const KEY_HOME = 268
-const KEY_END = 269
-const KEY_KP_ENTER = 335
-
 /** Horizontal inset of the fragment's middle part, matching number_field.xml (the left/right caps are 6px). */
 const CAP_WIDTH = 6
 
@@ -190,24 +177,24 @@ export function createNumberField(parent: Group, args: NumberFieldArgs): NumberF
         return true
     }
     interaction.onKeyPressed = (keyCode, _scanCode, modifiers) => {
-        if (keyCode === KEY_ENTER || keyCode === KEY_KP_ENTER) {
+        if (keyCode === keys.KEY_ENTER || keyCode === keys.KEY_KP_ENTER) {
             if (!editing) return false
             commit()
             return true
         }
-        if (keyCode === KEY_ESCAPE) {
+        if (keyCode === keys.KEY_ESCAPE) {
             // Not editing : let the screen handle it (close / back).
             if (!editing) return false
             cancel()
             return true
         }
-        if (keyCode === KEY_BACKSPACE || keyCode === KEY_DELETE) {
+        if (keyCode === keys.KEY_BACKSPACE || keyCode === keys.KEY_DELETE) {
             if (!editing) startEditing(formatNumber(args.getValue(), integer))
-            if (keyCode === KEY_BACKSPACE && caret > 0) {
+            if (keyCode === keys.KEY_BACKSPACE && caret > 0) {
                 // Ctrl : clear back to just after the previous `.` (or the start) ; if the caret is
                 // right after a `.`, that dot alone goes, so repeating walks back through the number.
                 let from = caret - 1
-                if ((modifiers & MOD_CONTROL) !== 0) {
+                if ((modifiers & keys.MOD_CONTROL) !== 0) {
                     const before = buffer.substring(0, caret)
                     const [kept] = string.gsub(before, "[^.]*$", "")
                     // Nothing stripped means the caret is right after a `.` : only that dot goes.
@@ -215,16 +202,16 @@ export function createNumberField(parent: Group, args: NumberFieldArgs): NumberF
                 }
                 buffer = buffer.substring(0, from) + buffer.substring(caret)
                 caret = from
-            } else if (keyCode === KEY_DELETE) {
+            } else if (keyCode === keys.KEY_DELETE) {
                 buffer = buffer.substring(0, caret) + buffer.substring(caret + 1)
             }
             refresh()
             return true
         }
-        if (editing && (keyCode === KEY_LEFT || keyCode === KEY_RIGHT || keyCode === KEY_HOME || keyCode === KEY_END)) {
-            if (keyCode === KEY_LEFT) caret = Math.max(0, caret - 1)
-            else if (keyCode === KEY_RIGHT) caret = Math.min(buffer.length, caret + 1)
-            else if (keyCode === KEY_HOME) caret = 0
+        if (editing && (keyCode === keys.KEY_LEFT || keyCode === keys.KEY_RIGHT || keyCode === keys.KEY_HOME || keyCode === keys.KEY_END)) {
+            if (keyCode === keys.KEY_LEFT) caret = Math.max(0, caret - 1)
+            else if (keyCode === keys.KEY_RIGHT) caret = Math.min(buffer.length, caret + 1)
+            else if (keyCode === keys.KEY_HOME) caret = 0
             else caret = buffer.length
             refresh()
             return true

@@ -103,6 +103,7 @@ val writeNpmTypingsIndex by tasks.registering {
             /// <reference path="./support.d.ts" />
             /// <reference path="./settings.d.ts" />
             /// <reference path="./generated/theme.d.ts" />
+            /// <reference path="./generated/keys.d.ts" />
             // Generated module typings are available under the subpath "generated".
             // Example: import type { Setting } from "@mcui/types/generated/Setting";
         """.trimIndent()
